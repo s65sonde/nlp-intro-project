@@ -1,0 +1,31 @@
+
+\section{Methodology}
+% possible solutions (even if were not sure 100\% then we can try to put our best guess here. )
+% - This involves outlining the research methodology that will be used to answer the
+% research question.
+% - describing the research design and data modeling methods that will be used. It also helps if you provide reasons why you use certain techniques (as well as the hypothesis of what you expect from those techniques - maybe do that in next section).
+We would like to approach this challenge by utilizing a two-track design:
+
+Track 1: LLM definition-conditioned classification.
+For each usage, prompt an instruction-tuned LLM with the sentence, the marked target word, and the sense definition, asking for a binary (yes or no) decision, optionally with a brief explanation for error analysis.
+In this track, no training data is needed per language or sense; the same prompt template generalizes across the six languages, which matters since training data is limited (40 Swedish target words, 30 English, 15 each for the rest).
+The task itself gives us a definition plus a sentence, which is the same format used in recent successful LLM-based word sense disambiguation\cite{LSC-Pattern}; earlier evaluations of LLM prompting for LSCD (Lexical Semantic Change Detection) were inconclusive but predate modern instruction-tuned models\cite{evaluation-of-LLMs-on-LSCD}, so this is worth revisiting.
+Planned improvements: 
+(a) show the model a few solved examples first (few-shot prompting), 
+(b) instead of a hard yes/no, ask for a confidence score and tune the cutoff on development data, 
+(c) if a definition is vague, look up a fuller dictionary gloss.
+
+Track 2: fine-tuned cross-encoder.
+We fine-tune a smaller BERT-style model\cite{XL-LEXEME}: it reads the definition and the sentence together as a pair, with the target word marked, and outputs yes/no after being trained on the organizers' annotated data. Reasons for this approach include inexpensiveness at inference time (important for the full test volume), a strong non-LLM reference point, and it can be tuned per language where multilingual LLMs underperform. If training data is too sparse for some languages, we will train multilingually (pooled data) rather than per language.
+The benchmark spans 1880–2023 in ten roughly equal periods, with at least three annotators per usage. We will use majority-vote labels for training, hold out entire words (not random usages) for validation to avoid leakage across time periods and near-duplicate sentences, and normalize historical spelling only for Track 2 if it helps.
+Produced things per-word and per-period score tables for both tracks, tests of which prompt/few-shot choices matter, and a catalogue of the errors (by sense type and time period).
+% It is important to note that expected results are not definitive or certain, and may
+% change as the research progresses :) Therefore, it is important to remain open to
+% unexpected results and to be prepared to adapt the research methodology and the
+% research question as needed.
+Expected results may change as the research progresses; we remain open to unexpected findings. Our working hypotheses, based on prior work is as follows:
+
+Definition-conditioned models should perform well. The task is essentially large-scale, diachronic word-in-context disambiguation against a definition. LLM-based WSD with dictionary definitions has recently reached $\sim$0.8 accuracy on a comparable sense-assignment task\cite{LSC-Pattern}, so we expect an F1 in the 0.7-0.85 range on easier words, with substantial drop on rare and historically distant usages.
+
+Performance should degrade for older time periods, since training corpora over-represent modern language and older usages may contain archaic spelling or obsolete constructions. This is a hypothesis we explicitly want to test by stratifying results per time period.
+The interesting finding may be where systems fail (metaphorical uses, rare senses, old periods), which is itself a contribution to the wider goal of interpretable semantic change modeling.

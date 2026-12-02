@@ -1,0 +1,63 @@
+\section{Dataset}
+% to-do, tips here:
+% - get a sense of your dataset's basic structure and quality. The data
+% exploration step is crucial for understanding the structure, quality, and nuances of
+% your dataset before building any models. In this section, you explore the
+% characteristics of the text itself. 
+% - Calculating basic statistics such as average sentence length, word count, and vocabulary size helps you understand the complexity and variability of your text data. Visualization plays a big role in exploring the data.
+% - Creating word clouds or frequency distribution plots is a great way to identify the
+% most common words and their relative importance. You can also perform parts-of-speech (POS) tagging to look at the linguistic structure of your text.
+
+We were provided with two datasets: \emph{definitions} and \emph{usages}, as well as ground truth data for subtasks 1 and 2.
+
+The \textit{definitions} dataset contains the words which will be tracked over the different time periods. In total it contains the definition of 10 words. Some of them contain only one definition, others contain multiple. In the later case, definitions are separated by either comma or semicolon. This could make later analysis more difficult.
+
+
+The \textit{usages} dataset contains samples of the words in context, along with other metadata.
+Each text example for a given word consists of the word it is an usage example of, a unique sentence id, part of speech tag for the word, a period label, start and end character of the words occurrence, and the year of the example.
+\\
+The target words are:
+\begin{itemize}
+\item	{6 nouns}: \word{kvinna, fru, fröken, herre, förort, motiv}
+\item	{3 verbs}: \word{dumpa, exportera, suga}
+\item	{1 adjective}: \word{skär}
+\end{itemize}
+
+The examples are divided into 10 time periods of 2--4 years each:
+five early periods (1880--1915), and five modern ones (2006--2023),
+with a gap of about 90 years in between.
+
+% columnwidth
+\end{multicols}
+
+\fig{expw}
+{	Number of usage sentences per target word.
+	The counts range from 98 (\word{skär}) to 291 (\word{motiv}).
+}
+
+\fig{lenpw}
+{	Average sentence length (in tokens) per target word;
+	error bars show one standard deviation.
+	Words that occur mainly in the early periods (\word{skär, fröken})
+	have the longest sentences.
+}
+
+\begin{multicols}{2}
+
+
+There is a considerable difference in the distribution of average sentence length between words (\autoref{fig:expw}).
+\autoref{fig:usage} shows, that this is mostly due to coverage, and not to uneven sampling: roughly 30 sentences are provided per word and period, but not every word occurs in every period.
+Only \word{kvinna, fru, herre, motiv} are covered in all 10 periods, \word{skär} occurs only in the early periods, while \word{dumpa, exportera, förort, suga} only in the modern ones, and \word{fröken} almost disappears in the most recent period.
+A complete comparison across all time periods is therefor not possible.
+Average sentence length also differs a lot  between words (\autoref{fig:lenpw}), but this can be explained by words occurring in earlier periods, having longer sentences in general (\autoref{fig:lenpp}).
+
+\end{multicols}
+
+\fig{lenpp}
+{Average sentence length (in tokens) per time period; error bars show one standard deviation. Sentences from 1880--1915 are consistently longer than those from 2006--2023.}
+
+\fig{usage}
+{Number of usage sentences per target word and time period. Cells with 0 show that a word does not occur in that period, so only four words are covered throughout.}
+
+\begin{multicols}{2}
+

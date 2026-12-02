@@ -8,10 +8,9 @@ mainfile="${mainfile%.tex}"
 
 
 main() {
-	compile bib	$outdir/$mainfile.bib
-	compile latex	$srcdir/$mainfile.tex
-
-	open $outdir/$mainfile.pdf
+		compile bib	$outdir/$mainfile.bib
+		compile latex	$srcdir/$mainfile.tex \
+	&&	open $outdir/$mainfile.pdf
 }
 
 compile (){

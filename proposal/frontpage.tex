@@ -1,0 +1,28 @@
+
+\newcommand{\member}[3]{%
+	\textsc{#1} & \textsc{#2} & (#3) \\
+}
+
+\newcommand{\team}[1]{%
+	\hsub{Group Members (Team \##1):}
+	\begin{tabular}{rlr}
+		\teamdata
+	\end{tabular}
+}
+
+
+\begin{titlepage}
+	\logoduo{caisalab}{unibonn}
+	\centering
+
+	\vspace{1cm}\hr\vspace{1cm}
+	\input{./refs/heading.tex}	% TITLE
+	{\large \today}		% DATE
+	\vspace{1cm}\hr\vspace{1cm}
+
+	\input{./refs/authors.tex}
+	\team{\teamnumber}
+	%\input{./refs/authors.tex}	% AUTHORS
+	\vfill
+\end{titlepage}
+

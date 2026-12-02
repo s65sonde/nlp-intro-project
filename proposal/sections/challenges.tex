@@ -1,0 +1,11 @@
+\section{Challenges \& Limitations}
+% This involves identifying the potential limitations of the research, and explaining how
+% they will be addressed. This is important for demonstrating the credibility and validity
+% of the research.
+% yeah its a bit stupid cause this is written at the end of the work usually i think. But let's just put whatever we think might happen (just like in 2 previous sections). Also a good idea to look on other papers.
+Since a word typically has several senses, only one of which is the target, most usages will likely not express the target sense. A model biased toward "yes" or toward "no" can look deceptively good on accuracy but fail on F1, so threshold tuning on the development words matters. This class imbalance might be the main concern.
+
+Another challenge is per-word aggregation: a system that does well on frequent, well-differentiated senses but collapses on rare or subtle ones can be dragged down by a few words. We will therefore track the per-word score distribution, not just the mean, and report variance across words and languages as a robustness check.
+
+Ambiguous or borderline usages: Human annotation itself used 3 or more annotators, implying that there is a genuine disagreement. Gold labels are therefore noisy near sense boundaries; a model cannot exceed the human ceiling on these cases. We will quantify this by comparing model predictions with annotator agreement where available.
+

@@ -1,0 +1,44 @@
+
+\newcommand{\duo}[2]{%
+%	\noindent
+	\begin{minipage}{0.49\textwidth}
+		#1
+	\end{minipage}
+	\hfill
+	\begin{minipage}{0.49\textwidth}
+		#2
+	\end{minipage}
+}
+
+\newcommand{\logoduo}[2]{%
+	\duo
+	{
+		\raggedright
+		\img[height=2cm]{logo}{#1}
+	}
+	{
+		\raggedleft
+		\img[height=2cm]{logo}{#2}
+	}
+}
+
+\newcommand{\fig}[3][width=\textwidth]{%[args](name, caption)
+	\begin{figure}[htbp]
+		\centering
+		\img[#1]{figure}{#2}
+		\caption{#3}
+		\label{fig:#2}
+	\end{figure}
+}
+%	\begin{minipage}[t]{0.49\linewidth}
+%	\end{minipage}
+
+\newcommand{\figduo}[4]{
+	\begin{figure}[h]
+		\centering
+		\fig{#1}{#2}
+		\hfill
+		\fig{#3}{#4}
+	\end{figure}
+}
+

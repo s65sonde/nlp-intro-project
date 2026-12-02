@@ -1,0 +1,67 @@
+% direct unicode input
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+% content
+\usepackage[english]{babel}
+
+% image embedding
+\usepackage{graphicx}
+\newcommand{\img}[3][]{%(type, file)
+	% embeds /imgs/{type}/{file}
+	\includegraphics[#1]{./imgs/#2/\csname #3\endcsname}%
+	%\includegraphics[#1height=2cm]{./imgs/#1/\csname #2\endcsname}%
+}
+
+% geometry
+\usepackage{geometry}
+\usepackage{multicol}
+\input{./style/geometry.tex}
+\input{./style/layout.tex}
+
+% texture
+%\setlength{\columnseprule}{0.4pt}
+\newcommand{\hr}{\rule{\linewidth}{0.5mm}}
+%\rule{\textwidth}{1.2pt}
+\usepackage{hyperref}
+\usepackage{titlesec}
+
+%\usepackage{amsmath}
+%\usepackage{amssymb}
+%\usepackage{mathtools}
+%\usepackage{pythontex}
+%\usepackage{float}
+%\usepackage{pdfpages}
+%\usepackage{listings}
+% example		{logo}{bonn}
+%\renewcommand{\thesection}{\arabic{section}.}
+
+\newcommand{\hmain}[1]{%
+	\textsc{\LARGE #1}\\[0.5cm]
+}
+\newcommand{\hsub}[1]{%
+	\large #1\\[0.5cm]
+}
+
+\newcommand{\word}[1]{‹\textsc{\textit{#1}}›}
+
+\usepackage{pgffor}
+\newcommand{\listing}[2][]{%
+	%#1	format
+	%#2	commaseparated wordlist
+	\foreach \word [count=\i] in {#2}{%
+		\ifnum\i>1, \fi
+		#1{\word}%
+	}%
+}
+
+\setlength{\fboxsep}{12pt}
+\newcommand{\colboxed}[1]{
+	\noindent\fbox{%
+		\parbox{\dimexpr\columnwidth-2\fboxsep-2\fboxrule\relax}{%
+			#1%
+		}%
+	}%
+}
+
+
+
