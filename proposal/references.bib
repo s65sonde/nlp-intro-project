@@ -1,0 +1,97 @@
+@inproceedings{plepi-etal-2022-unifying,
+    title = "Unifying Data Perspectivism and Personalization: An Application to Social Norms",
+    author = "Plepi, Joan  and
+      Neuendorf, B{\'e}la  and
+      Flek, Lucie  and
+      Welch, Charles",
+    editor = "Goldberg, Yoav  and
+      Kozareva, Zornitsa  and
+      Zhang, Yue",
+    booktitle = "Proceedings of the 2022 Conference on Empirical Methods in Natural Language Processing",
+    month = dec,
+    year = "2022",
+    address = "Abu Dhabi, United Arab Emirates",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2022.emnlp-main.500",
+    doi = "10.18653/v1/2022.emnlp-main.500",
+    pages = "7391--7402",
+    abstract = "Instead of using a single ground truth for language processing tasks, several recent studies have examined how to represent and predict the labels of the set of annotators. However, often little or no information about annotators is known, or the set of annotators is small. In this work, we examine a corpus of social media posts about conflict from a set of 13k annotators and 210k judgements of social norms. We provide a novel experimental setup that applies personalization methods to the modeling of annotators and compare their effectiveness for predicting the perception of social norms. We further provide an analysis of performance across subsets of social situations that vary by the closeness of the relationship between parties in conflict, and assess where personalization helps the most.",
+}
+
+@inproceedings{forbes-etal-2020-social,
+    title = "Social Chemistry 101: Learning to Reason about Social and Moral Norms",
+    author = "Forbes, Maxwell  and
+      Hwang, Jena D.  and
+      Shwartz, Vered  and
+      Sap, Maarten  and
+      Choi, Yejin",
+    editor = "Webber, Bonnie  and
+      Cohn, Trevor  and
+      He, Yulan  and
+      Liu, Yang",
+    booktitle = "Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing (EMNLP)",
+    month = nov,
+    year = "2020",
+    address = "Online",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2020.emnlp-main.48",
+    doi = "10.18653/v1/2020.emnlp-main.48",
+    pages = "653--670",
+    abstract = "Social norms{---}the unspoken commonsense rules about acceptable social behavior{---}are crucial in understanding the underlying causes and intents of people{'}s actions in narratives. For example, underlying an action such as {``}wanting to call cops on my neighbor{''} are social norms that inform our conduct, such as {``}It is expected that you report crimes.{''} We present SOCIAL CHEMISTRY, a new conceptual formalism to study people{'}s everyday social norms and moral judgments over a rich spectrum of real life situations described in natural language. We introduce SOCIAL-CHEM-101, a large-scale corpus that catalogs 292k rules-of-thumb such as {``}It is rude to run a blender at 5am{''} as the basic conceptual units. Each rule-of-thumb is further broken down with 12 different dimensions of people{'}s judgments, including social judgments of good and bad, moral foundations, expected cultural pressure, and assumed legality, which together amount to over 4.5 million annotations of categorical labels and free-text descriptions. Comprehensive empirical results based on state-of-the-art neural models demonstrate that computational modeling of social norms is a promising research direction. Our model framework, Neural Norm Transformer, learns and generalizes SOCIAL-CHEM-101 to successfully reason about previously unseen situations, generating relevant (and potentially novel) attribute-aware social rules-of-thumb.",
+}
+
+@inproceedings{LSC-Pattern,
+    title = "{LSC}-Pattern: Interpretable Lexical Semantic Change Analysis via Diachronic Sense Distributions",
+    author = "Ling, Zhidong  and
+      Komachi, Mamoru",
+    editor = "Lee, Hung-Yi  and
+      Dev, Sunipa  and
+      Li, Junyi Jessy  and
+      Elliott, Desmond",
+    booktitle = "Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing",
+    month = oct,
+    year = "2026",
+    address = "Budapest, Hungary",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2026.emnlp-main.264/",
+    doi = "10.18653/2026.emnlp-main.264",
+    pages = "6003--6020",
+    ISBN = "979-8-89176-459-0",
+    abstract = "Lexical semantic change detection identifies words whose meanings change over time, but it often cannot explain which senses and semantic properties are responsible for the change. We propose LSC-Pattern, a framework for interpretable lexical semantic change analysis that combines dictionary-grounded diachronic sense distributions with interpretable semantic dimensions. The framework first assigns each target-word usage to an explicit dictionary sense and then analyzes the resulting sense distributions along dimensions such as valence, semantic scope, and metaphoricity. We instantiate it for Japanese with LLM-based word sense disambiguation, which reaches 0.815 accuracy against majority-vote human annotation and outperforms five baselines; its sense-distribution change scores correlate with JaSemChange human judgments (Spearman{'}s {\ensuremath{\rho}} of 0.821 on seven overlapping entries and 0.580 on all 20). Case studies illustrate how sense redistribution and operationalized semantic signals can jointly support the discovery and interpretation of candidate types of change."
+}
+
+@inproceedings{XL-LEXEME,
+    title = "{XL}-{LEXEME}: {W}i{C} Pretrained Model for Cross-Lingual {LEX}ical s{EM}antic chang{E}",
+    author = "Cassotti, Pierluigi  and
+      Siciliani, Lucia  and
+      DeGemmis, Marco  and
+      Semeraro, Giovanni  and
+      Basile, Pierpaolo",
+    editor = "Rogers, Anna  and
+      Boyd-Graber, Jordan  and
+      Okazaki, Naoaki",
+    booktitle = "Proceedings of the 61st Annual Meeting of the {A}ssociation for {C}omputational {L}inguistics (Volume 2: Short Papers)",
+    month = jul,
+    year = "2023",
+    address = "Toronto, Canada",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2023.acl-short.135/",
+    doi = "10.18653/v1/2023.acl-short.135",
+    pages = "1577--1585",
+    abstract = "The recent introduction of large-scale datasets for the WiC (Word in Context) task enables the creation of more reliable and meaningful contextualized word embeddings.However, most of the approaches to the WiC task use cross-encoders, which prevent the possibility of deriving comparable word embeddings.In this work, we introduce XL-LEXEME, a Lexical Semantic Change Detection model.XL-LEXEME extends SBERT, highlighting the target word in the sentence. We evaluate XL-LEXEME on the multilingual benchmarks for SemEval-2020 Task 1 - Lexical Semantic Change (LSC) Detection and the RuShiftEval shared task involving five languages: English, German, Swedish, Latin, and Russian.XL-LEXEME outperforms the state-of-the-art in English, German and Swedish with statistically significant differences from the baseline results and obtains state-of-the-art performance in the RuShiftEval shared task."
+}
+
+@article{evaluation-of-LLMs-on-LSCD,
+  title={Large Language Models on Lexical Semantic Change Detection: An Evaluation},
+  author={Wang, Ruiyu and Choi, Matthew},
+  journal={arXiv preprint arXiv:2312.06002},
+  year={2023}
+}
+
+@misc{semeval2027task3,
+  title        = {SemEval-2027: Task on Semantic Change Across Multiple Time Periods},
+  author       = {Tahmasebi, Nina and Cassotti, Pierluigi and Morger, Felix and Siciliani, Lucia and Cal{\`o}, Eduardo and Mosteiro, Pablo and De Pascale, Stefano and Fedorova, Mariia},
+  howpublished = {\url{https://www.changeiskey.org/event/2027-semeval/}},
+  year         = {2026},
+  note         = {Accessed: 2026-12-02}
+}

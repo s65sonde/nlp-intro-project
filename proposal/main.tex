@@ -1,0 +1,228 @@
+\documentclass[12pt]{report}
+\usepackage[english]{babel}
+\usepackage[utf8x]{inputenc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{hyperref} 
+\usepackage{geometry}
+\usepackage{pdfpages}
+\usepackage{graphicx}
+\usepackage{mathtools}
+\usepackage{pythontex} 
+\usepackage{listings}
+\usepackage{titlesec}
+\renewcommand{\thesection}{\arabic{section}.}
+
+
+\urlstyle{same}
+\geometry{margin=2cm}
+\usepackage{fancyhdr} 
+\urlstyle{same}
+\geometry{margin=2cm}
+
+% Define the cover page style
+\fancypagestyle{coverpage}{
+%\vspace{3ex}
+  \fancyhf{} % Clear header and footer
+  \renewcommand{\headrulewidth}{0pt} % Remove header rule
+  \renewcommand{\footrulewidth}{0pt} % Remove footer rule
+  % Left logo
+  \fancyfoot[L]{\raisebox{4cm}{\includegraphics[height=2.3cm]{logos/CAISA-LAB-logo.png }}}
+  \vspace*{-2cm}
+  % Right logo
+  \fancyfoot[R]{\raisebox{4cm}{\includegraphics[height=2.3cm]{logos/uni-bonn-logo.jpg}}}
+ \vspace*{-0.5cm}
+}
+
+
+
+
+\begin{document}
+ \setlength {\marginparwidth }{2cm} 
+\begin{titlepage}
+
+\newcommand{\HRule}{\rule{\linewidth}{0.5mm}}
+\center
+
+%	HEADING SECTIONS
+
+\vspace*{2cm}
+\textsc{\LARGE University of Bonn}\\[0.5cm]
+\textsc{\Large CAISA LAB}\\[1.0cm]
+\textsc{\Large Introduction to Natural Language Processing}\\[0.5cm]
+\textsc{\large (Winter Semester 2026/2027)}\\[0.5cm] 
+\textsc{\large Semantic Change Across Multiple Time Periods \# {% Enter your Team Number here
+}}\\[0.5cm] 
+
+%	TITLE SECTION
+
+\HRule\\[0.4cm]
+{\huge \bfseries {}}
+\HRule \\[3.5cm]
+ 
+%	AUTHOR SECTION
+
+\begin{minipage}{1\textwidth}
+\begin{flushleft} \large
+\textsc{\large Group Members:}\\[0.5cm]
+
+\begin{align*}
+\textsc{Julia Grześkowiak} &\hspace{5cm}{496469}\\
+\textsc{Enrique Morales} &\hspace{5cm}{3498142}\\
+\textsc{Hendrik Frede}  &\hspace{5cm}{485726}\\
+\textsc{Stéphane Onder de Linden}  &\hspace{5cm}{50521016}\\
+\textsc{Felix Neumann}  &\hspace{5cm}{497106}
+\end{align*}
+
+
+
+\end{flushleft}
+
+\end{minipage}\\[2cm]
+\hfill \break
+\break{}
+\thispagestyle{coverpage}
+
+{\large \today}\\[2cm] % Date
+
+\vfill
+\end{titlepage}
+
+\section{Topic:}
+Semantic Change Across Multiple Time Periods
+
+\section{Motivation:}
+% A clear and concise statement of the problem or issue that the research project aims
+% to address. This involves describing the background of the research topic and the
+% context within which the research problem exists.
+This project aims to study how the meanings of words evolve over time, across not only two time periods as in existing works, but gradually over decades.
+With ten time periods, we are covering Swedish, English, Italian, Spanish, Dutch, and Russian, with manually annotated data and approximately 120,000 human annotations.
+
+We would like to firstly focus on Subtask 2 and if time allows, move on to Subtask 1. 
+In Subtask 2 we are given a target sense definition and we are expected to detect all usages of a given sense. The objective is to identify which usages correspond to that specific meaning.
+We are interested in tracing the evolution of one particular concept rather than discovering all possible senses.
+
+Our research question:
+\\
+\textit{How have the meanings of words gradually evolved over the span of approximately 1880-2023, especially in Swedish and English?}
+% In this section, you list a set of specific and measurable objectives that the research project aims to achieve. The research question should be feasible and realistic and should align with the research objectives.
+
+\section{Dataset:}
+% to-do, tips here:
+% - get a sense of your dataset's basic structure and quality. The data
+% exploration step is crucial for understanding the structure, quality, and nuances of
+% your dataset before building any models. In this section, you explore the
+% characteristics of the text itself. 
+% - Calculating basic statistics such as average sentence length, word count, and vocabulary size helps you understand the complexity and variability of your text data. Visualization plays a big role in exploring the data.
+% - Creating word clouds or frequency distribution plots is a great way to identify the
+% most common words and their relative importance. You can also perform parts-of-speech (POS) tagging to look at the linguistic structure of your text.
+
+We were provided with two datasets: \emph{definitions} and \emph{usages}, as well as ground truth data for subtasks 1 and 2.
+
+The \textit{definitions} dataset contains the words which will be tracked over the different time periods. In total it contains the definition of 10 words. Some of them contain only one definition, others contain multiple. In the later case, definitions are separated by either comma or semicolon. This could make later analysis more difficult.
+
+The \textit{usages} dataset contains samples of the words in context, along with other metadata.
+Each text example for a given word consists of the word it is an usage example of, a unique sentence id, part of speech tag for the word, a period label, start and end character of the words occurrence, and the year of the example.
+The target words are 6 nouns (\emph{kvinna}, \emph{fru}, \emph{fr\"oken}, \emph{herre}, \emph{f\"orort}, \emph{motiv}), 3 verbs (\emph{dumpa}, \emph{exportera}, \emph{suga}) and 1 adjective (\emph{sk\"ar}).
+The examples are divided into 10 time periods of 2--4 years each: five early periods (1880--1915) and five modern ones (2006--2023), with a gap of about 90 years in between.
+
+\begin{figure}[h]
+    \centering
+    \begin{minipage}[t]{.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/fig_examples_per_word.png}
+        \caption{Number of usage sentences per target word. The counts range from 98 (\emph{sk\"ar}) to 291 (\emph{motiv}).}
+        \label{fig:ex_per_word}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/fig_mean_length_per_word.png}
+        \caption{Average sentence length (in tokens) per target word; error bars show one standard deviation. Words that occur mainly in the early periods (\emph{sk\"ar}, \emph{fr\"oken}) have the longest sentences.}
+        \label{fig:len_per_word}
+    \end{minipage}
+\end{figure}
+%
+There is a considerable difference in the distribution of average sentence length between words (\autoref{fig:ex_per_word}).
+\autoref{fig:usage_heatmap} shows that this is mostly due to coverage and not to uneven sampling: roughly 30 sentences are provided per word and period, but not every word occurs in every period.
+Only \emph{kvinna}, \emph{fru}, \emph{herre} and \emph{motiv} are covered in all 10 periods, \emph{sk\"ar} occurs only in the early periods, \emph{dumpa}, \emph{exportera}, \emph{f\"orort} and \emph{suga} only in the modern ones, and \emph{fr\"oken} almost disappears in the most recent period.
+A complete comparison across all time periods is therefor not possible.
+Average sentence length also differs a lot  between words (\autoref{fig:len_per_word}), but this can be explained by words occurring in earlier periods, having longer sentences in general (\autoref{fig:len_per_period}).
+%
+%
+\begin{figure}[h]
+    \centering
+    \begin{minipage}[t]{.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/fig_mean_length_per_period.png}
+        \caption{Average sentence length (in tokens) per time period; error bars show one standard deviation. Sentences from 1880--1915 are consistently longer than those from 2006--2023.}
+        \label{fig:len_per_period}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/fig_usages_heatmap.png}
+        \caption{Number of usage sentences per target word and time period. Cells with 0 show that a word does not occur in that period, so only four words are covered throughout.}
+        \label{fig:usage_heatmap}
+    \end{minipage}
+\end{figure}
+
+\section{Methodology:}
+% possible solutions (even if were not sure 100\% then we can try to put our best guess here. )
+% - This involves outlining the research methodology that will be used to answer the
+% research question.
+% - describing the research design and data modeling methods that will be used. It also helps if you provide reasons why you use certain techniques (as well as the hypothesis of what you expect from those techniques - maybe do that in next section).
+We would like to approach this challenge by utilizing a two-track design:
+
+Track 1: LLM definition-conditioned classification.
+For each usage, prompt an instruction-tuned LLM with the sentence, the marked target word, and the sense definition, asking for a binary (yes or no) decision, optionally with a brief explanation for error analysis.
+In this track, no training data is needed per language or sense; the same prompt template generalizes across the six languages, which matters since training data is limited (40 Swedish target words, 30 English, 15 each for the rest).
+The task itself gives us a definition plus a sentence, which is the same format used in recent successful LLM-based word sense disambiguation\cite{LSC-Pattern}; earlier evaluations of LLM prompting for LSCD (Lexical Semantic Change Detection) were inconclusive but predate modern instruction-tuned models\cite{evaluation-of-LLMs-on-LSCD}, so this is worth revisiting.
+Planned improvements: 
+(a) show the model a few solved examples first (few-shot prompting), 
+(b) instead of a hard yes/no, ask for a confidence score and tune the cutoff on development data, 
+(c) if a definition is vague, look up a fuller dictionary gloss.
+
+Track 2: fine-tuned cross-encoder.
+We fine-tune a smaller BERT-style model\cite{XL-LEXEME}: it reads the definition and the sentence together as a pair, with the target word marked, and outputs yes/no after being trained on the organizers' annotated data. Reasons for this approach include inexpensiveness at inference time (important for the full test volume), a strong non-LLM reference point, and it can be tuned per language where multilingual LLMs underperform. If training data is too sparse for some languages, we will train multilingually (pooled data) rather than per language.
+The benchmark spans 1880–2023 in ten roughly equal periods, with at least three annotators per usage. We will use majority-vote labels for training, hold out entire words (not random usages) for validation to avoid leakage across time periods and near-duplicate sentences, and normalize historical spelling only for Track 2 if it helps.
+Produced things per-word and per-period score tables for both tracks, tests of which prompt/few-shot choices matter, and a catalogue of the errors (by sense type and time period).
+% It is important to note that expected results are not definitive or certain, and may
+% change as the research progresses :) Therefore, it is important to remain open to
+% unexpected results and to be prepared to adapt the research methodology and the
+% research question as needed.
+Expected results may change as the research progresses; we remain open to unexpected findings. Our working hypotheses, based on prior work is as follows:
+
+Definition-conditioned models should perform well. The task is essentially large-scale, diachronic word-in-context disambiguation against a definition. LLM-based WSD with dictionary definitions has recently reached $\sim$0.8 accuracy on a comparable sense-assignment task\cite{LSC-Pattern}, so we expect an F1 in the 0.7-0.85 range on easier words, with substantial drop on rare and historically distant usages.
+
+Performance should degrade for older time periods, since training corpora over-represent modern language and older usages may contain archaic spelling or obsolete constructions. This is a hypothesis we explicitly want to test by stratifying results per time period.
+The interesting finding may be where systems fail (metaphorical uses, rare senses, old periods), which is itself a contribution to the wider goal of interpretable semantic change modeling.
+
+\section{Evaluation Metrics:}
+In this project we want to predict whether the usage expresses the provided sense or not. Performance will be measured using F1-score, computed independently for each target word and then averaged across all words.
+% this is essential for evaluating the performance of NLP models and demonstrating their effectiveness. It is important to choose metrics that are appropriate for the specific task being investigated such as comparing the proposed model's performance to a set of baseline models 
+% or using statistical tests to ensure that the observed improvements are significant.
+Because F1 balances precision and recall, we will report both components per word during development. We will evaluate on the development words (the 10 Swedish development words and any other released dev data) during training, and submit to the official Codabench evaluator for the final comparison.
+
+\section{Challenges and Limitations:}
+% This involves identifying the potential limitations of the research, and explaining how
+% they will be addressed. This is important for demonstrating the credibility and validity
+% of the research.
+% yeah its a bit stupid cause this is written at the end of the work usually i think. But let's just put whatever we think might happen (just like in 2 previous sections). Also a good idea to look on other papers.
+Since a word typically has several senses, only one of which is the target, most usages will likely not express the target sense. A model biased toward "yes" or toward "no" can look deceptively good on accuracy but fail on F1, so threshold tuning on the development words matters. This class imbalance might be the main concern.
+
+Another challenge is per-word aggregation: a system that does well on frequent, well-differentiated senses but collapses on rare or subtle ones can be dragged down by a few words. We will therefore track the per-word score distribution, not just the mean, and report variance across words and languages as a robustness check.
+
+Ambiguous or borderline usages: Human annotation itself used 3 or more annotators, implying that there is a genuine disagreement. Gold labels are therefore noisy near sense boundaries; a model cannot exceed the human ceiling on these cases. We will quantify this by comparing model predictions with annotator agreement where available.
+
+\section{Task Assignment:}
+% To ensure effective task assignments, it is important to develop a detailed project
+% plan and to communicate the tasks and expectations clearly to the research team.
+% (Who does what?)
+The project is hosted in a shared GitHub repository, which we will maintain and extend throughout the project's lifetime. We will follow an agile workflow with weekly team meetings to review progress and plan upcoming work. All code and documentation will be versioned and pushed to this repository.
+
+\bibliographystyle{unsrt}
+
+\bibliography{references}
+
+\end{document}

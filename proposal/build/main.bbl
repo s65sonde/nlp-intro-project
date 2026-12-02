@@ -1,0 +1,28 @@
+\begin{thebibliography}{1}
+
+\bibitem{LSC-Pattern}
+Zhidong Ling and Mamoru Komachi.
+\newblock {LSC}-pattern: Interpretable lexical semantic change analysis via
+  diachronic sense distributions.
+\newblock In Hung-Yi Lee, Sunipa Dev, Junyi~Jessy Li, and Desmond Elliott,
+  editors, {\em Proceedings of the 2026 Conference on Empirical Methods in
+  Natural Language Processing}, pages 6003--6020, Budapest, Hungary, October
+  2026. Association for Computational Linguistics.
+
+\bibitem{evaluation-of-LLMs-on-LSCD}
+Ruiyu Wang and Matthew Choi.
+\newblock Large language models on lexical semantic change detection: An
+  evaluation.
+\newblock {\em arXiv preprint arXiv:2312.06002}, 2023.
+
+\bibitem{XL-LEXEME}
+Pierluigi Cassotti, Lucia Siciliani, Marco DeGemmis, Giovanni Semeraro, and
+  Pierpaolo Basile.
+\newblock {XL}-{LEXEME}: {W}i{C} pretrained model for cross-lingual {LEX}ical
+  s{EM}antic chang{E}.
+\newblock In Anna Rogers, Jordan Boyd-Graber, and Naoaki Okazaki, editors, {\em
+  Proceedings of the 61st Annual Meeting of the {A}ssociation for
+  {C}omputational {L}inguistics (Volume 2: Short Papers)}, pages 1577--1585,
+  Toronto, Canada, July 2023. Association for Computational Linguistics.
+
+\end{thebibliography}
