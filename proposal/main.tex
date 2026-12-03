@@ -5,9 +5,9 @@
 
 \begin{document}
 \input{./frontpage.tex}
+\begin{multicols}{2}
 
 %body
-\begin{multicols}{2}
 \input{./sections/topic.tex}
 \input{./sections/motivation.tex}
 \input{./sections/dataset.tex}
@@ -15,11 +15,13 @@
 \input{./sections/evaluation.tex}
 \input{./sections/challenges.tex}
 \input{./sections/assignment.tex}
-\end{multicols}
 
 %appendix
-\bibliographystyle{unsrt}
-\bibliography{./refs/litterature.bib}
+\bib{./refs/reflist-sorted.tex}
+%\bibliographystyle{unsrt}
+%\renewcommand{\refname}{References and Further Resources}
+%\bibliography{./refs/litterature.bib}
 
+\end{multicols}
 \end{document}
 

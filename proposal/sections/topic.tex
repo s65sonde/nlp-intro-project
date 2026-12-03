@@ -1,10 +1,32 @@
-\section{Topic}
+\section{Topic introduction}
 
-\href{https://semeval.github.io/SemEval2027/tasks.html}{SemEval-2027} ::
 \href{https://www.changeiskey.org/event/2027-semeval/}{Task 3: Semantic Change Across Multiple Time Periods}
 \footnote{
 Nina Tahmasebi, Pierluigi Cassotti, Felix Morger, Lucia Siciliani, Eduardo Calò, Pablo Mosteiro, Stefano De Pascale and Mariia Fedorova
 }
+of the
+\href{https://semeval.github.io/SemEval2027/tasks.html}{SemEval-2027} ::
+asks: How do word meanings evolve over time.
+Unlike previous approaches that have been comparing only two historical periods, the goal is to investigates semantic evolution across several time periods\footnote{The available data spans from 1880 to 2023}, and across several languages simulsaneously\footnote{Languages covered: Swedish, English, Italian, Spanish, Dutch, and Russian}.
 
+The task is divided into three subtasks:
 
+\begin{enumerate}
+	\item[1a] \textbf{Diachronic Sense Induction:}
+	Discover the different meanings of a word, without predefined sense definitions, by grouping its usages according to the senses they express.
+% The output consists of sense clusters, evaluated using B-cubed F1.
+
+	\item[1b] \textbf{Sense Dynamics:}
+	Measure how the distribution of a word's different senses changes over time, identifying emerging, declining, or disappearing meanings.
+% Semantic change is quantified using Jensen-Shannon Divergence (JSD), and predicted rankings are evaluated using Spearman's rank correlation.
+
+	%Hypothesis-Driven
+	\item[2] \textbf{Change Detection:}
+	Given a predefined sense definition, identify which historical usages of a word express that particular meaning.
+ This is formulated as a binary classification problem, evaluated using the F1-score.
+\end{enumerate}
+
+%Together, these subtasks address three complementary questions: **What meanings does a word have? How do these meanings change over time? Where does a particular meaning occur?**
+
+% The overall objective is to develop and evaluate computational methods capable of capturing the gradual evolution of word meanings across historical periods.
 

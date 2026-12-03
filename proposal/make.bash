@@ -17,6 +17,7 @@ compile (){
 	case $1 in
 		bib)
 			shift
+#			biber "$@"
 			bibtex "$@"
 			;;
 		latex)
