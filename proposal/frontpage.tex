@@ -1,14 +1,4 @@
 
-\newcommand{\member}[3]{%
-	\textsc{#1} & \textsc{#2} & (#3) \\
-}
-
-\newcommand{\team}[1]{%
-	\hsub{Team Members:}%(Team \##1)
-	\begin{tabular}{rlr}
-		\teamdata
-	\end{tabular}
-}
 
 \input{./refs/authors.tex}
 
@@ -21,9 +11,11 @@
 	{\large \today}		% DATE
 	\vspace{1cm}\hr\vspace{1cm}
 	%
-\\	Lecturer: Prof. Dr. Lucie Flek
-\\	Course Coordinator: Vahid Sadiri Javadi
-\\	Exercise Instructor: David Kaczér
+\begin{tabular}{rrl}
+	Lecturer:& Prof. Dr. \textsc{Lucie} & \textsc{Flek}
+\\	Course Coordinator:& \textsc{Vahid Sadiri} & \textsc{Javadi}
+\\	Exercise Instructor:& \textsc{David} & \textsc{Kaczér}
+\end{tabular}
 	%
 	\vspace{1cm}\hr[1pt]%\vspace{1cm}
 	

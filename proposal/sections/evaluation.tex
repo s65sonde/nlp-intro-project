@@ -1,7 +1,29 @@
 
 \section{Evaluation Metrics}
-In this project we want to predict whether the usage expresses the provided sense or not. Performance will be measured using F1-score, computed independently for each target word and then averaged across all words.
+
+The evaluation follows the official metrics specified by SemEval-2027 Task 3.
+Each subtask employs a different evaluation measures:
+
+\paragraph{Subtask 1a:}
+
+The predicted sense assignments are evaluated using the B-cubed F1 measure, a clustering metric that assesses the agreement between predicted and manually annotated sense clusters at the individual usage level.
+Precision and recall are calculated for each instance based on the overlap between predicted and reference clusters.
+Their harmonic mean yields the B-cubed F1 score.
+Higher scores indicate better agreement between the induced and reference senses.
+
+\paragraph{Subtask 2:}
+%In this project we want to predict whether the usage expresses the provided sense or not.
+The objective is to predict whether a given usage expresses a specified target sense.
+%Performance will be measured using F1-score, computed independently for each target word and then averaged across all words.
+Performance is measured using the F1-score, calculated independently for each target word and subsequently averaged across all target words.
+
 % this is essential for evaluating the performance of NLP models and demonstrating their effectiveness. It is important to choose metrics that are appropriate for the specific task being investigated such as comparing the proposed model's performance to a set of baseline models 
 % or using statistical tests to ensure that the observed improvements are significant.
-Because F1 balances precision and recall, we will report both components per word during development. We will evaluate on the development words (the 10 Swedish development words and any other released dev data) during training, and submit to the official Codabench evaluator for the final comparison.
+
+%Because F1 balances precision and recall, we will report both components per word during development.
+Since F1 balances precision and recall, both components will also be reported individually for each word during development.
+%We will evaluate on the development words (the 10 Swedish development words and any other released dev data) during training,
+Models will be evaluated on the released development data, including the ten Swedish development words, and any additional development data provided.
+%and submit to the official Codabench evaluator for the final comparison.
+Final predictions will be submitted to the official Codabench evaluator for comparison.
 

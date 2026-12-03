@@ -1,4 +1,16 @@
 
+\newcommand{\member}[3]{%
+	\textsc{#1} & \textsc{#2} & (#3) \\
+}
+
+\newcommand{\team}[1]{%
+	\hsub{Team Members:}%(Team \##1)
+	\begin{tabular}{rlr}
+		\teamdata
+	\end{tabular}
+}
+
+
 \newcommand{\duo}[2]{%
 %	\noindent
 	\begin{minipage}{0.49\textwidth}
