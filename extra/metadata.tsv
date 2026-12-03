@@ -1,0 +1,1538 @@
+file	title	authors	date	pdf_creation_date	pdf_modification_date	first_page
+0719612f8c7bf9bf8bb7acf52e1dd31db347aff4c33eaf4f141de4e7390285fd.pdf	May 26-27, 2022 ©2022 Association for Computational Linguistics LSCDiscovery: A shared task on semantic change discovery and detection in Spanish Frank D. Zamora-Reina1, Felipe Bravo-Marquez1, Dominik Schlechtweg2 1Department of Computer Science, University of Chile, IMFD & CENIA	discovery and detection in Spanish	May 26-27, 2022	D:20220503095407+02'00'	D:20220503095407+02'00'	"Proceedings of the 3rd Workshop on Computational Approaches to Historical Language Change, pages 149 - 164
+May 26-27, 2022 ©2022 Association for Computational Linguistics
+LSCDiscovery: A shared task on semantic change
+discovery and detection in Spanish
+Frank D. Zamora-Reina1, Felipe Bravo-Marquez1, Dominik Schlechtweg2
+1Department of Computer Science, University of Chile, IMFD & CENIA
+2Institute for Natural Language Processing, University of Stuttgart
+fzamora@dcc.uchile.cl, fbravo@dcc.uchile.cl,
+schlecdk@ims.uni-stuttgart.de
+Abstract
+We present the first shared task on semantic
+change discovery and detection in Spanish and
+create the first dataset of Spanish words man-
+ually annotated for semantic change using the
+DURel framework (Schlechtweg et al., 2018).
+The task is divided in two phases: 1) Graded
+Change Discovery, and 2) Binary Change De-
+tection. In addition to introducing a new lan-
+guage the main novelty with respect to the pre-
+vious tasks consists in predicting and evaluating
+changes for all vocabulary words in the corpus.
+Six teams participated in phase 1 and seven
+teams in phase 2 of the shared task, and the
+best system obtained a Spearman rank corre-
+lation of 0.735 for phase 1 and an F1 score of
+0.716 for phase 2. We describe the systems de-
+veloped by the competing teams, highlighting
+the techniques that were particularly useful and
+discuss the limits of these approaches.
+1 Introduction
+Lexical Semantic Change Detection (LSCD) is the
+task of detecting words which have changed their
+meaning over time in a diachronic corpus of text
+(Schlechtweg et al., 2020), usually an unsupervised
+task. In recent years, several LSCD shared tasks
+have been organized (Schlechtweg et al., 2020;
+Basile et al., 2020; Kutuzov and Pivovarova, 2021).
+These tasks have contributed to a better understand-
+ing of LSCD, but have also had their shortcomings:
+(i) they have used mainly small pre-selected sets of
+target words creating an unrealistic evaluation sce-
+nario for the application of computational models
+in historical semantics and lexicography where re-
+searchers typically aim to cover the full vocabulary
+of a language (Kurtyigit et al., 2021), (ii) different
+formalizations of the LSCD task have been pro-
+posed including binary classification and ranking
+tasks (Schlechtweg et al., 2018; Schlechtweg and
+Schulte im Walde, 2020; Schlechtweg, 2022) and
+these have been employed inconsistently, and (iii)
+none of them have focused on Spanish, despite the
+fact that there are more than 450 million native
+speakers of this language.
+We tackle these shortcomings by organizing a
+shared task on Spanish diachronic data with a more
+realistic evaluation scenario requiring participants
+to provide Lexical Semantic Change (LSC) predic-
+tions for the full corpus vocabulary (Discovery).
+Additionally, we cover previous scenarios by ask-
+ing participants to predict LSC only in the limited
+sample of annotated target words (Detection). By
+offering a range of additional optional tasks (de-
+fined on the same annotated data) participants are
+able to evaluate and compare models on various
+formalizations of the LSCD task. In order to derive
+gold LSC labels for target words, we annotate and
+publish the largest existing data set of semantic
+proximity judgments covering 100 words with ap-
+proximately 62k judgments from 12 human native
+speakers.1
+2 Related Work
+The detection of lexical semantic changes is of
+great interest in research areas such as historical
+semantics, lexicography, linguistics and NLP. For
+a comprehensive review of the literature on the
+area we refer the reader to the recent surveys (Tah-
+masebi et al., 2021; Kutuzov et al., 2018; Hengchen
+et al., 2021). In previous years several shared
+tasks have been organized: SemEval-2020 Task
+1 (Schlechtweg et al., 2020) for English, German,
+Latin, and Swedish, DIACR-Ita for Italian (Basile
+et al., 2020), and RuShiftEval for Russian (Kutuzov
+and Pivovarova, 2021).2 All shared tasks applied
+an evaluation setup where LSC was measured be-
+tween pairs of time periods.
+SemEval used a total of 156 target words for
+all languages with no development/test split. Ap-
+1The data set is available at https://zenodo.org/
+record/6300104.
+2There was also a student shared task on German data
+(Ahmad et al., 2020).
+149"
+158263e14236105039f56ffee462d3f36ac21c8b7794f66f07c30eb63d23d2ad.pdf	Challenges for Computational Lexical Semantic Change Simon Hengchen,♠∗ Nina Tahmasebi,♠ Dominik Schlechtweg,♣ Haim Dubossarsky♥ ♠University of Gothenburg ♣University of Stuttgart ♥University of Cambridge ♠firstname.lastname@gu.se ♣schlecdk@ims.uni-stuttgart.de ♥hd423@cam.ac.uk		January 20, 2021	D:20210120015038Z	D:20210120015038Z	"Challenges for Computational Lexical Semantic Change
+Simon Hengchen,♠∗ Nina Tahmasebi,♠ Dominik Schlechtweg,♣ Haim Dubossarsky♥
+♠University of Gothenburg ♣University of Stuttgart ♥University of Cambridge
+♠firstname.lastname@gu.se ♣schlecdk@ims.uni-stuttgart.de ♥hd423@cam.ac.uk
+January 20, 2021
+Abstract
+The computational study of lexical semantic change (LSC) has taken oﬀ in the past few
+years and we are seeing increasing interest in the ﬁeld, from both computational sciences and
+linguistics. Most of the research so far has focused on methods for modelling and detecting
+semantic change using large diachronic textual data, with the majority of the approaches
+employing neural embeddings. While methods that oﬀer easy modelling of diachronic text
+are one of the main reasons for the spiking interest in LSC, neural models leave many aspects
+of the problem unsolved. The ﬁeld has several open and complex challenges. In this chapter,
+we aim to describe the most important of these challenges and outline future directions.
+1 Introduction
+The goal of tackling lexical semantic change (LSC) computationally is primarily to recon-
+struct semantic change evident in large diachronic corpora. The ﬁrst papers addressing LSC
+appeared in 2008–2009 and since then a few papers per year have been published.1 The
+ﬁrst works that used neural embeddings were published in 2014 and 2015 (Kim et al., 2014;
+Kulkarni et al., 2015; Dubossarsky et al., 2015) and together with Hamilton et al. (2016b),
+they sparked interest in the research community for the problem of LSC.2 Although there
+are a few research groups that have a longer history of studying LSC using computational
+methods, the majority of papers are single-entry papers where a group with an interesting
+model apply their method to a novel application on popular diachronic data. This leads to
+quick enhancement of methods but limits development and progress in other aspects of the
+ﬁeld.
+When surveying prior work, it is obvious that the computational ﬁeld of LSC has been di-
+vided into two strands. The ﬁrst strand deals with words as a whole and determines change
+on the basis of a word’s dominant sense (e.g. Kim et al., 2014; Kulkarni et al., 2015). An oft-
+used example is gay3 shifting from its ‘cheerful’ sense to ‘homosexual.’ The second strand
+deals with a word’s senses4 individually – for example, the ‘music’ sense of rock has grad-
+ually come to describe not only music but also a certain lifestyle, while the ‘stone’ sense
+remained unchanged (as seen in the works of Tahmasebi 2013 and Mitra et al. 2015). The
+∗ All authors contributed equally, and the ordering is determined in a round robin fashion.
+1‘Language evolution’, ‘terminology evolution’, ‘semantic change’, ‘semantic shift’ and ’semantic drift’ are all
+terms that are or have been used for the concept which we denote lexical semantic change.
+2Compare, for example, the roughly 30 papers at the start of 2018 as reported by Tahmasebi et al. (2018), with
+the roughly 50 papers submitted at the 1st International Workshop on Computational Approaches to Historical
+Language Change 2019 (Tahmasebi et al., 2019), and recent submissions at xACL venues, including the 21 papers
+submitted to the SemEval-2020 Task 1 on Unsupervised Lexical Semantic Change detection (Schlechtweg et al.,
+2020).
+3More often than not, parts of speech are collapsed – in this case, there is thus no diﬀerence between the adjective
+and the noun.
+4For the sake of clarity we use this as a simpliﬁed wording. We do not imply a ﬁxed number of senses exist in a
+sense inventory; instead senses can overlap and be assigned diﬀerent strengths.
+i
+arXiv:2101.07668v1  [cs.CL]  19 Jan 2021"
+1b94017bab913273d1fe487be190b9362e76dc50e2ebf982fcb4cfb107636aa1.pdf	Analysing Lexical Semantic Change with Contextualised Word Representations	Mario Giulianelli ; Marco Del Tredici ; Raquel Fernández	3960	D:20200519093409+02'00'	D:20200519093409+02'00'	"Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics, pages 3960–3973
+July 5 - 10, 2020. c©2020 Association for Computational Linguistics
+3960
+Analysing Lexical Semantic Change
+with Contextualised Word Representations
+Mario Giulianelli Marco Del Tredici Raquel Fern´andez
+Institute for Logic, Language and Computation
+University of Amsterdam
+{m.giulianelli|m.deltredici|raquel.fernandez}@uva.nl
+Abstract
+This paper presents the ﬁrst unsupervised ap-
+proach to lexical semantic change that makes
+use of contextualised word representations.
+We propose a novel method that exploits the
+BERT neural language model to obtain repre-
+sentations of word usages, clusters these rep-
+resentations into usage types, and measures
+change along time with three proposed metrics.
+We create a new evaluation dataset and show
+that the model representations and the detected
+semantic shifts are positively correlated with
+human judgements. Our extensive qualitative
+analysis demonstrates that our method cap-
+tures a variety of synchronic and diachronic
+linguistic phenomena. We expect our work to
+inspire further research in this direction.
+1 Introduction
+In the fourteenth century the words boy and girl
+referred respectively to a male servant and a young
+person of either sex (Oxford English Dictionary).
+By the ﬁfteenth century a narrower usage had
+emerged for girl, designating exclusively female in-
+dividuals, whereas by the sixteenth century boy had
+lost its servile connotation and was more broadly
+used to refer to any male child, becoming the mas-
+culine counterpart of girl (Bybee, 2015). Word
+meaning is indeed in constant mutation and, since
+correct understanding of the meaning of individual
+words underpins general machine reading compre-
+hension, it has become increasingly relevant for
+computational linguists to detect and characterise
+lexical semantic change—e.g., in the form of laws
+of semantic change (Dubossarsky et al., 2015; Xu
+and Kemp, 2015; Hamilton et al., 2016)—with the
+aid of quantitative and reproducible evaluation pro-
+cedures (Schlechtweg et al., 2018).
+Most recent studies have focused on shift de-
+tection, the task of deciding whether and to what
+extent the concept evoked by a word has changed
+between time periods (e.g., Gulordava and Ba-
+roni, 2011; Kim et al., 2014; Kulkarni et al., 2015;
+Del Tredici et al., 2019; Hamilton et al., 2016; Bam-
+ler and Mandt, 2017; Rosenfeld and Erk, 2018).
+This line of work relies mainly on distributional
+semantic models, which produce one abstract repre-
+sentation for every word form. However, aggregat-
+ing all senses of a word into a single representation
+is particularly problematic for semantic change as
+word meaning hardly ever shifts directly from one
+sense to another, but rather typically goes through
+polysemous stages (Hopper et al., 1991). This limi-
+tation has motivated recent work on word sense in-
+duction across time periods (Lau et al., 2012; Cook
+et al., 2014; Mitra et al., 2014; Frermann and Lap-
+ata, 2016; Rudolph and Blei, 2018; Hu et al., 2019).
+Word senses, however, have shortcomings them-
+selves as they are a discretisation of word meaning,
+which is continuous in nature and modulated by
+context to convey ad-hoc interpretations (Brugman,
+1988; Kilgarriff, 1997; Paradis, 2011).
+In this work, we propose a usage-based approach
+to lexical semantic change, where sentential con-
+text modulates lexical meaning “on the ﬂy” (Lud-
+low, 2014). We present a novel method that (1) ex-
+ploits a pre-trained neural language model (BERT;
+Devlin et al., 2019) to obtain contextualised rep-
+resentations for every occurrence of a word of in-
+terest, (2) clusters these representations into usage
+types, and (3) measures change along time. More
+concretely, we make the following contributions:
+• We present the ﬁrst unsupervised approach to
+lexical semantic change that makes use of state-
+of-the-art contextualised word representations.
+• We propose several metrics to measure seman-
+tic change with this type of representation.
+Our code is available at https://github.com/
+glnmario/cwr4lsc.
+• We create a new evaluation dataset of human sim-"
+248ac6b64929d7ff280d4cf97e9af6a2e1948aeeeefa48031974a02541129b9b.pdf	May 4, 2025 ©2025 Association for Computational Linguistics Lexical Semantic Change Annotation with Large Language Models Thora Hagen Leibniz Institute for the German Language (IDS), Mannheim, Germany University of Würzburg, Germany hagen@ids-mannheim.de		2025	D:20250403105502+02'00'	D:20250403105502+02'00'	"Proceedings of LaTeCH-CLfL 2025, pages 172–178
+May 4, 2025 ©2025 Association for Computational Linguistics
+Lexical Semantic Change Annotation with Large Language Models
+Thora Hagen
+Leibniz Institute for the German Language (IDS), Mannheim, Germany
+University of Würzburg, Germany
+hagen@ids-mannheim.de
+Abstract
+This paper explores the application of state-
+of-the-art large language models (LLMs) to
+the task of lexical semantic change annotation
+(LSCA) using the historical German DURel
+dataset. We evaluate five LLMs, and investi-
+gate whether retrieval-augmented generation
+(RAG) with historical encyclopedic knowledge
+enhances results. Our findings show that the
+Llama3.3 model achieves comparable perfor-
+mance to GPT-4o despite significant parameter
+differences, while RAG marginally improves
+predictions for smaller models but hampers per-
+formance for larger ones. Further analysis sug-
+gests that our additional context benefits nouns
+more than verbs and adjectives, demonstrating
+the nuances of integrating external knowledge
+for semantic tasks.
+1 Introduction
+The increasing application of natural language pro-
+cessing (NLP) methods to the humanities presents
+a range of challenges, particularly when working
+with historical or non-standard language data. One
+such challenge is the detection of lexical semantic
+change (LSC) (Tahmasebi et al., 2021; Periti and
+Montanelli, 2024), i.e. how words have shifted in
+meaning due to cultural, social, or linguistic con-
+texts. Although large language models (LLMs)
+have demonstrated considerable success in mod-
+ern language tasks, their ability to effectively in-
+terpret historical texts is still limited. Many works
+show how language models struggle with such long-
+tail knowledge (Kandpal et al., 2023; Wang et al.,
+2023). Linguistic limitations in particular then in-
+fluence other computational research fields, such
+as the analysis of literary texts, where subtle shifts
+in meaning must be captured to correctly interpret
+a historical text via the lens of a historical reader.
+LLMs are predominantly trained on contempo-
+rary data, which may lack the necessary histor-
+ical linguistic context to accurately process and
+interpret older texts. Many tasks in the humanities
+that employ LLMs are directly or indirectly depen-
+dent on historical knowledge, including the recog-
+nition of historical facts, events, and discourse, as
+well as changes in word meaning over time (e.g.,
+gay, awful, computer). When working with older
+text collections, this impacts applications such as
+historical sentiment analysis, the classification of
+historical texts, the analysis of narrative and char-
+acter descriptions, and even machine translation
+of older documents. Understanding how different
+LLMs represent historical semantics is crucial for
+researchers who work with historical texts, as it
+informs their choice of model for specific tasks.
+This paper investigates the performance of multi-
+ple state-of-the-art LLMs on the task of LSC anno-
+tation for historical German. The goal is to evaluate
+the models’ ability to detect semantic shifts, and
+therefore to potentially infer which of the models
+would be the best to represent historical seman-
+tics via this proxy task. The research questions of
+this paper are the following: RQ1: How well can
+the current state-of-the-art LLMs annotate lexical
+semantic change given two contexts and a target
+word? RQ2: Can historical, referential knowledge
+increase the performance of the lexical semantic
+change annotation task?
+2 Lexical Semantic Change Detection
+Lexical semantic change detection (LSCD) is a
+well-established subfield of computational linguis-
+tics and NLP. Given a large diachronic text corpus
+(i.e. a corpus is that is divided into two or more time
+slices), the goal is to automatically detect which
+words have changed in meaning. These results are
+then compared to manually annotated gold datasets
+of word meaning shift, where annotations are ei-
+ther on a binary or graded (1-4) scale of relatedness
+(Tahmasebi et al., 2021; Kurtyigit et al., 2021).
+Typically, word embeddings are used to detect
+172"
+26aee6bb8b8cb5008f29be1691f99015e4828772b2d36d0d45179f6735a31c0f.pdf	July 9-14, 2023 ©2023 Association for Computational Linguistics XL-LEXEME: WiC Pretrained Model for Cross-Lingual LEXical sEMantic changE Pierluigi Cassotti, Lucia Siciliani, Marco de Gemmis, Giovanni Semeraro and Pierpaolo Basile University of Bari Aldo Moro	and Pierpaolo Basile	1577	D:20230708135509+02'00'	D:20230708135509+02'00'	"Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics
+Volume 2: Short Papers, pages 1577–1585
+July 9-14, 2023 ©2023 Association for Computational Linguistics
+XL-LEXEME: WiC Pretrained Model for
+Cross-Lingual LEXical sEMantic changE
+Pierluigi Cassotti, Lucia Siciliani, Marco de Gemmis, Giovanni Semeraro
+and Pierpaolo Basile
+University of Bari Aldo Moro
+{firstname.lastname}@uniba.it
+Abstract
+The recent introduction of large-scale datasets
+for the WiC (Word in Context) task enables the
+creation of more reliable and meaningful con-
+textualized word embeddings. However, most
+of the approaches to the WiC task use cross-
+encoders, which prevent the possibility of deriv-
+ing comparable word embeddings. In this work,
+we introduce XL-LEXEME, a Lexical Seman-
+tic Change Detection model. XL-LEXEME
+extends SBERT, highlighting the target word
+in the sentence. We evaluate XL-LEXEME on
+the multilingual benchmarks for SemEval-2020
+Task 1 - Lexical Semantic Change (LSC) De-
+tection and the RuShiftEval shared task involv-
+ing five languages: English, German, Swedish,
+Latin, and Russian. XL-LEXEME outper-
+forms the state-of-the-art in English, German
+and Swedish with statistically significant dif-
+ferences from the baseline results and obtains
+state-of-the-art performance in the RuShiftEval
+shared task.
+1 Introduction and Motivation
+Lexical Semantic Change (LSC) Detection is the
+task of automatically identifying words that change
+their meaning over time. The LSC Detection
+task implicitly aims to disambiguate synchronic
+word sense occurrences and then find differences
+in the word sense frequencies in different peri-
+ods. Word Sense Disambiguation (WSD) is a long-
+studied task in Natural Language Processing (Nav-
+igli, 2009), which consists of associating the cor-
+rect sense to a word occurring in a specific context.
+WSD involves some crucial issues, such as relying
+on a fixed sense inventory. Fixed sense inventories
+ignore the diachronic aspect of language because
+they can miss older unused senses or be outdated
+and missing new senses.
+The Word in Context task (WiC) (Pilehvar and
+Camacho-Collados, 2019) aims to overcome these
+issues. In this work, we train a model on the WiC
+task and then use it to perform LSC Detection. In
+the WiC task, given the word w and two differ-
+ent contexts C1, C2, the systems have to deter-
+mine whether the meaning of w is the same in the
+two contexts or not. Our approach is grounded
+on the assumption that models trained on the WiC
+tasks are robust enough to transfer the knowledge
+learned in a synchronic setting to a diachronic
+one. We summarise the main contribution of this
+work as follows: (i) We propose a pre-trained bi-
+encoder model, called XL-LEXEME, on a large-
+scale dataset for the WiC task, which allows us to
+obtain comparable lexical-based representations;
+(ii) We assert the effectiveness of XL-LEXEME
+despite the computational limitation compared to
+the cross-encoder architecture for the LSC Detec-
+tion task; (iii) Experiments on the LSC Detection
+task show that XL-LEXEME outperforms state-of-
+the-art LSC Detection models for English, German,
+Swedish, and Russian.
+2 Related Work
+LSC Detection systems can be categorized based
+on the distributional embeddings used to tackle
+the LSC Detection task. One category is repre-
+sented by those approaches that adopt type-base
+(i.e., static) embeddings. UWB (Prazák et al., 2020;
+Prazák et al., 2021) represents an example of this
+category of systems. First, it employs word2vec
+Skip-gram with Negative Sampling (Mikolov et al.,
+2013) to compute a semantic space for each corpus.
+It uses techniques like the Canonical Correlation
+Analysis (Hardoon et al., 2004) and the Orthogonal
+Transformation (Hamilton et al., 2016) to align the
+abovementioned spaces. Therefore, the cosine sim-
+ilarity between the vectors representing the word in
+two different spaces is used to detect the semantic
+shift.
+With the increasing use of contextualized word
+embeddings, numerous approaches employing
+BERT-base models have been developed for LSC
+Detection (Montanelli and Periti, 2023; Laicher
+1577"
+30c52c0d437ee07e8fe2773dd51fc04d8153be55f3bf2c35ca60c408feb1432b.pdf	Survey of Computational Approaches to Lexical Semantic Change Detection Nina Tahmasebi∗ University of Gothenburg Lars Borin∗∗ University of Gothenburg Adam Jatowt† Kyoto University Our languages are in constant ﬂux driven by external factors such as cultural, societal and techno-	Our languages are in constant ﬂux driven by external factors such as cultural, societal and techno-	8501	D:20190314012947Z	D:20190314012947Z	"Survey of Computational Approaches to
+Lexical Semantic Change Detection
+Nina Tahmasebi∗
+University of Gothenburg
+Lars Borin∗∗
+University of Gothenburg
+Adam Jatowt†
+Kyoto University
+Our languages are in constant ﬂux driven by external factors such as cultural, societal and techno-
+logical changes, as well as by only partially understood internal motivations. Words acquire new meanings
+and lose old senses, new words are coined or borrowed from other languages and obsolete words slide into
+obscurity. Understanding the characteristics of shifts in the meaning and in the use of words is useful for
+those who work with the content of historical texts, the interested general public, but also in and of itself.
+The ﬁndings from automatic lexical semantic change detection, and the models of diachronic con-
+ceptual change are also currently being incorporated in approaches for measuring document across-time
+similarity, information retrieval from long-term document archives, the design of OCR algorithms, and
+so on. In recent years we have seen a surge in interest in the academic community in computational
+methods and tools supporting inquiry into diachronic conceptual change and lexical replacement. This
+article provides a comprehensive survey of recent computational techniques to tackle both.
+1. Introduction
+Vocabulary change has long been a topic of interest to linguists and the general public alike. This
+is not surprising considering the central role of language in all human spheres of activity, together
+with the fact that words are its most salient elements. Thus it is natural that we want to know the
+“stories of the words we use” including when and how words came to possess the senses they
+currently have as well as what currently unused senses they had in the past. Professionals and
+the general public are interested in the origins and the history of our language as testiﬁed to by
+numerous books on semantic change aimed at a wide readership.
+Traditionally, vocabulary change has been studied by linguists and other scholars in the
+humanities and social sciences with manual, “close-reading” approaches. While this is still largely
+the case inside linguistics, recently we have seen proposals, originating primarily from computa-
+tional linguistics and computer science, for how semi-automatic and automatic methods could be
+used to scale up and enhance this research.
+Indeed, over the last two decades we have observed a surge of research papers dealing with
+detection of lexical semantic changes and formulation of generalizations about them, based on
+datasets spanning decades or centuries. With the digitization of historical documents going on
+apace in many different contexts, accounting for vocabulary change has also become a concern in
+the design of information access systems for this rapidly growing body of texts. At the same time,
+as a result, large scale corpora are available allowing the testing of computational approaches for
+related tasks and providing quantitative support to proposals of various hypotheses.
+∗ Box 200, SE-405 30 Gothenburg, Sweden, E-mail: nina.tahmasebi@gu.se
+∗∗ Box 200, SE-405 30 Gothenburg, Sweden, E-mail: lars.borin@svenska.gu.se
+† Yoshida-honmachi, Sakyo-ku, Kyoto 606-8501 Japan, E-mail: adam@dl.kuis.kyoto-u.ac.jp
+© 2018 Association for Computational Linguistics
+arXiv:1811.06278v2  [cs.CL]  13 Mar 2019"
+425a6a2f2bd05f708f4ccc8a2be2438650dd534edcbf8f7cba34156d4d9eabb3.pdf	XL-WiC: A Multilingual Benchmark for Evaluating Semantic Contextualization	Alessandro Raganato ; Tommaso Pasini ; Jose Camacho-Collados ; Mohammad Taher Pilehvar	2020	D:20201019095423Z	D:20201019095423Z	"Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing, pages 7193–7206,
+November 16–20, 2020. c©2020 Association for Computational Linguistics
+7193
+XL-WiC: A Multilingual Benchmark
+for Evaluating Semantic Contextualization
+Alessandro Raganato⋆♥ Tommaso Pasini⋆♦
+Jose Camacho-Collados♣ Mohammad Taher Pilehvar♠
+♥ Department of Digital Humanities, University of Helsinki, Finland
+♦ SapienzaNLP Group, Computer Science Department, Sapienza University of Rome, Italy
+♣ School of Computer Science and Informatics, Cardiff University, United Kingdom
+♠ Tehran Institute for Advanced Studies, Iran
+♥alessandro.raganato@helsinki.fi, ♦pasini@di.uniroma1.it,
+♣camachocolladosj@cardiff.ac.uk, ♠mp792@cam.ac.uk
+Abstract
+The ability to correctly model distinct mean-
+ings of a word is crucial for the effectiveness
+of semantic representation techniques. How-
+ever, most existing evaluation benchmarks for
+assessing this criterion are tied to sense inven-
+tories (usually WordNet), restricting their us-
+age to a small subset of knowledge-based rep-
+resentation techniques. The Word-in-Context
+dataset (WiC) addresses the dependence on
+sense inventories by reformulating the stan-
+dard disambiguation task as a binary classiﬁ-
+cation problem; but, it is limited to the En-
+glish language. We put forward a large mul-
+tilingual benchmark, XL-WiC, featuring gold
+standards in 12 new languages from varied lan-
+guage families and with different degrees of
+resource availability, opening room for evalu-
+ation scenarios such as zero-shot cross-lingual
+transfer. We perform a series of experiments
+to determine the reliability of the datasets and
+to set performance baselines for several recent
+contextualized multilingual models. Experi-
+mental results show that even when no tagged
+instances are available for a target language,
+models trained solely on the English data can
+attain competitive performance in the task of
+distinguishing different meanings of a word,
+even for distant languages. XL-WiC is avail-
+able at https://pilehvar.github.io/xlwic/.
+1 Introduction
+One of the desirable properties of contextualized
+models, such as BERT (Devlin et al., 2019) and its
+derivatives, lies in their ability to associate dynamic
+representations to words, i.e., embeddings that can
+change depending on the context. This provides the
+basis for the model to distinguish different mean-
+ings (senses) of words without the need to resort to
+an explicit sense disambiguation step. The conven-
+tional evaluation framework for this property has
+Authors marked with a star (⋆) contributed equally.
+been Word Sense Disambiguation (Navigli, 2009,
+WSD). However, evaluation benchmarks for WSD
+are usually tied to external sense inventories (often
+WordNet (Fellbaum, 1998)), making it extremely
+difﬁcult to evaluate systems that do not explicitly
+model sense distinctions in the inventory, effec-
+tively restricting the benchmark to inventory-based
+sense representation techniques and WSD systems.
+This prevents a direct evaluation of lexical semantic
+capacity for a wide range of inventory-free mod-
+els, such as the dominating language model-based
+contextualized representations.
+Pilehvar and Camacho-Collados (2019) ad-
+dressed this dependence on sense inventories by
+reformulating the WSD task as a simple binary
+classiﬁcation problem: given a target word w in
+two different contexts, c1 and c2, the task is to
+identify if the same meaning (sense) of w was in-
+tended in both c1 and c2, or not. The task was
+framed as a dataset, called Word-in-Context (WiC),
+which is also a part of the widely-used SuperGLUE
+benchmark (Wang et al., 2019). Despite allowing a
+signiﬁcantly wider range of models for direct WSD
+evaluations, WiC is limited to the English language
+only, preventing the evaluation of models in other
+languages and in cross-lingual settings.
+In this paper, we present a new evaluation bench-
+mark, called XL-WiC , that extends the WiC dataset
+to 12 new languages from different families and
+with different degrees of resource availability: Bul-
+garian (BG), Chinese (ZH), Croatian (HR), Dan-
+ish (DA), Dutch (NL), Estonian (ET), Farsi (FA),
+French (FR), German (DE), Italian (IT), Japanese
+(JA) and Korean (KO). With over 80K instances,
+our benchmark can serve as a reliable evaluation
+framework for contextualized models in a wide
+range of heterogeneous languages. XL-WiC can
+also serve as a suitable testbed for cross-lingual
+experimentation in settings such as zero-shot or"
+454c65614fdfb11f5e350a778bdaf1816d89c51f1870f96e0c084fb92f183539.pdf	June 16-21, 2024 ©2024 Association for Computational Linguistics A Systematic Comparison of Contextualized Word Embeddings for Lexical Semantic Change Francesco Periti University of Milan Via Celoria, 18 20133 Milano, Italy francesco.periti@unimi.it Nina Tahmasebi		2024	D:20240627003625+02'00'	D:20240627003625+02'00'	"Proceedings of the 2024 Conference of the North American Chapter of the Association for Computational Linguistics:
+Human Language Technologies (Volume 1: Long Papers), pages 4262–4282
+June 16-21, 2024 ©2024 Association for Computational Linguistics
+A Systematic Comparison of Contextualized Word Embeddings for
+Lexical Semantic Change
+Francesco Periti
+University of Milan
+Via Celoria, 18
+20133 Milano, Italy
+francesco.periti@unimi.it
+Nina Tahmasebi
+University of Gothenburg
+Renströmsgatan 6
+40530 Göteborg, Sweden
+nina.tahmasebi@gu.se
+Abstract
+Contextualized embeddings are the pre-
+ferred tool for modeling Lexical Semantic
+Change (LSC). Current evaluations typically fo-
+cus on a specific task known as Graded Change
+Detection (GCD). However, performance com-
+parison across work are often misleading due
+to their reliance on diverse settings. In this
+paper, we evaluate state-of-the-art models and
+approaches for GCD under equal conditions.
+We further break the LSC problem into Word-
+in-Context (WiC) and Word Sense Induction
+(WSI) tasks, and compare models across these
+different levels. Our evaluation is performed
+across different languages on eight available
+benchmarks for LSC, and shows that (i) APD
+outperforms other approaches for GCD; (ii)
+XL-LEXEME outperforms other contextual-
+ized models for WiC, WSI, and GCD, while
+being comparable to GPT-4; (iii) there is a clear
+need for improving the modeling of word mean-
+ings, as well as focus on how, when, and why
+these meanings change, rather than solely fo-
+cusing on the extent of semantic change.
+1 Introduction
+Lexical Semantic Change (LSC) is the problem of
+automatically identifying words that change their
+meaning over time (Montanelli and Periti, 2023;
+Tahmasebi et al., 2021; Kutuzov et al., 2018; Tang,
+2018). The interest in this problem has been signif-
+icantly fueled by the advent of word embeddings
+and modern language models. After more than
+a decade of ad hoc evaluation, a new evaluation
+framework was recently introduced, aimed at as-
+sessing and comparing the performance of different
+models and approaches (Schlechtweg et al., 2020).
+This framework was adopted to create benchmarks
+in different languages. Each benchmark includes
+a diachronic corpus spanning two time periods,
+along with a list of target words and tasks aimed
+at detecting word meaning change over time. The
+most popular task, known as Graded Change
+Detection (GCD), consists of ranking a list of
+target words based on their degree of change.
+The initial excitement for word embeddings
+prompted researchers and practitioners to solve
+the GCD task by using static embedding mod-
+els (Schlechtweg et al., 2020; Shoemark et al.,
+2019). However, the shift towards more advanced
+Transformer architectures has established the use
+of contextualized embedding models as the pre-
+ferred tool for addressing GCD (Montanelli and
+Periti, 2023; Kutuzov et al., 2022b). On one hand,
+these models distinguish the different meanings of
+a word by contextualizing each occurrence with a
+different embedding. On the other hand, the gen-
+eration and processing of contextualized embed-
+dings across entire corpora pose scalability chal-
+lenges, both in terms of time and memory consump-
+tion (Periti et al., 2022; Montariol et al., 2021). Dif-
+ferent strategies have been adopted to tackle these
+challenges, leading to a proliferation of evaluations
+across diverse settings (e.g., limited samples of
+benchmarks) and conditions (e.g., pre-trained vs.
+fine-tuned models). As a result, these evaluations
+on GCD hinder a fair comparison among the perfor-
+mance of different models and approaches, thereby
+deviating from the original goal of the framework.
+Moreover, while the GCD task is attracting more
+and more evaluations, it addresses only a partial
+complexity inherent to the established framework.
+Notably, the framework includes three distinct as-
+pects also discussed in Schlechtweg et al. (2024):
+i) semantic proximity judgments of word in-
+context,
+ii) word sense induction based on proximity
+judgments,
+iii) quantification of semantic change from in-
+duced senses.
+4262"
+59aedc88a23e83a9f5df5e3d5c1b418237a5230345c39c70ba1fbfcc2257011b.pdf	Lexical Semantic Change Discovery	Sinan Kurtyigit ; Maike Park ; Dominik Schlechtweg ; Jonas Kuhn ; Sabine Schulte im Walde	6985	D:20210616071640Z	D:20210616071640Z	"Proceedings of the 59th Annual Meeting of the Association for Computational Linguistics
+and the 11th International Joint Conference on Natural Language Processing, pages 6985–6998
+August 1–6, 2021. ©2021 Association for Computational Linguistics
+6985
+Lexical Semantic Change Discovery
+Sinan Kurtyigit♠ Maike Park♥ Dominik Schlechtweg♠
+Jonas Kuhn♠ Sabine Schulte im Walde♠
+♠Institute for Natural Language Processing, University of Stuttgart
+♥Leibniz Institute for the German Language, Mannheim
+sinan.kurtyigit@gmail.com, park@ids-mannheim.de
+{schlecdk,jonas.kuhn,schulte}@ims.uni-stuttgart.de
+Abstract
+While there is a large amount of research in
+the ﬁeld of Lexical Semantic Change Detec-
+tion, only few approaches go beyond a stan-
+dard benchmark evaluation of existing models.
+In this paper, we propose a shift of focus from
+change detection to change discovery, i.e., dis-
+covering novel word senses over time from the
+full corpus vocabulary. By heavily ﬁne-tuning
+a type-based and a token-based approach on re-
+cently published German data, we demonstrate
+that both models can successfully be applied
+to discover new words undergoing meaning
+change. Furthermore, we provide an almost
+fully automated framework for both evaluation
+and discovery.
+1 Introduction
+There has been considerable progress in Lexical Se-
+mantic Change Detection (LSCD) in recent years
+(Kutuzov et al., 2018; Tahmasebi et al., 2018;
+Hengchen et al., 2021), with milestones such as
+the ﬁrst approaches using neural language mod-
+els (Kim et al., 2014; Kulkarni et al., 2015), the
+introduction of Orthogonal Procrustes alignment
+(Kulkarni et al., 2015; Hamilton et al., 2016), de-
+tecting sources of noise (Dubossarsky et al., 2017,
+2019), the formulation of continuous models (Fr-
+ermann and Lapata, 2016; Rosenfeld and Erk,
+2018; Tsakalidis and Liakata, 2020), the ﬁrst uses
+of contextualized embeddings (Hu et al., 2019; Giu-
+lianelli et al., 2020), the development of solid an-
+notation and evaluation frameworks (Schlechtweg
+et al., 2018, 2019; Shoemark et al., 2019) and
+shared tasks (Basile et al., 2020; Schlechtweg et al.,
+2020).
+However, only a very limited amount of work
+applies the methods to discover novel instances of
+semantic change and to evaluate the usefulness of
+such discovered senses for external ﬁelds. That is,
+the majority of research focuses on the introduction
+of novel LSCD models, and on analyzing and evalu-
+ating existing models. Up to now, these preferences
+for development and analysis vs. application repre-
+sented a well-motivated choice, because the quality
+of state-of-the-art models had not been established
+yet, and because no tuning and testing data were
+available. But with recent advances in evaluation
+(Basile et al., 2020; Schlechtweg et al., 2020; Ku-
+tuzov and Pivovarova, 2021), the ﬁeld now owns
+standard corpora and tuning data for different lan-
+guages. Furthermore, we have gained experience
+regarding the interaction of model parameters and
+modelling task (such as binary vs. graded semantic
+change). This enables the ﬁeld to more conﬁdently
+apply models to discover previously unknown se-
+mantic changes. Such discoveries may be useful
+in a range of ﬁelds (Hengchen et al., 2019; Jatowt
+et al., 2021), among which historical semantics and
+lexicography represent obvious choices (Ljubeˇsi´c,
+2020).
+In this paper, we tune the most successful mod-
+els from SemEval-2020 Task 1 (Schlechtweg et al.,
+2020) on the German task data set in order to obtain
+high-quality discovery predictions for novel seman-
+tic changes. We validate the model predictions in a
+standardized human annotation procedure and visu-
+alize the annotations in an intuitive way supporting
+further analysis of the semantic structure relating
+word usages. In this way, we automatically detect
+previously described semantic changes and at the
+same time discover novel instances of semantic
+change which had not been indexed in standard his-
+torical dictionaries before. Our approach is largely
+automated, by relying on unsupervized language
+models and a publicly available annotation system
+requiring only a small set of judgments from anno-
+tators. We further evaluate the usability of the ap-
+proach from a lexicographer’s viewpoint and show
+how intuitive visualizations of human-annotated
+data can beneﬁt dictionary makers."
+5ac5cb3268a64e872c718d63639af945ff5d7f4569e229c7f9da6e92bd17ddef.pdf	Lexical Semantic Change through Large Language Models: a Survey	LexicalSemanticChange(LSC)isthetaskofidentifying,interpreting,andassessingthepossiblechangeover	2024	D:20240627145235+05'30'	D:20240627145308+05'30'	"Lexical Semantic Change through Large Language Models: a
+Survey
+FRANCESCO PERITI, Computer Science, University of Milan, Milano, Italy
+STEFANO MONTANELLI, Computer Science, University of Milan, Milano, Italy
+LexicalSemanticChange(LSC)isthetaskofidentifying,interpreting,andassessingthepossiblechangeover
+timeinthemeaningsofatargetword.Traditionally,LSChasbeenaddressedbylinguistsandsocialscientists
+throughmanualandtime-consuminganalyses,whichhavethusbeenlimitedintermsofthevolume,genres,
+andtime-framethatcanbeconsidered.Inrecentyears,computationalapproachesbasedonNaturalLanguage
+ProcessinghavegainedincreasingattentiontoautomateLSCasmuchaspossible.Significantadvancements
+have been made by relying on Large Language Models (LLMs), which can handle the multiple usages of
+the words and better capture the related semantic change. In this article, we survey the approaches based
+on LLMs for LSC, and we propose a classification framework characterized by three dimensions: meaning
+representation,time-awareness,andlearning modality. The framework is exploited to (i) review the measures
+for change assessment, (ii) compare the approaches on performance, and (iii) discuss the current issues in
+terms of scalability, interpretability, and robustness. Open challenges and future research directions about
+the use of LLMs for LSC are finally outlined.
+CCS Concepts: • Applied computing → Language translation;•Computing methodologies → Natural
+language processing; Lexical semantics;
+AdditionalKeyWordsandPhrases:Lexicalsemantics,lexicalsemanticchange,semanticshiftdetection,large
+language models
+ACM Reference Format:
+Francesco Periti and Stefano Montanelli. 2024. Lexical Semantic Change through Large Language Models: a
+Survey. ACM Comput. Surv. 56, 11, Article 282 (June 2024), 38 pages. https://doi.org/10.1145/3672393
+1 Introduction
+Inrecentyears,NaturalLanguageProcessing(NLP)hasgainedincreasingattentionduetothe
+unprecedentedcapabilitiesof LargeLanguageModels(LLMs)infacilitatinglinguisticanalyses
+of human language. Among these analyses, the digitization of historical text corpora has recently
+prompted the use of LLMs to support and automate the study of language from a diachronic per-
+spective. Language is viewed as a dynamic entity over time where words can undergo lexical
+semantic change—i.e., “innovations which change the lexical meaning rather than the grammat-
+ical function of a form”[15]. As an example, consider the change of the word gay, shifting from
+meaning cheerful to homosexual in the past century [53].
+Authors’ Contact Information: Francesco Periti (Corresponding author), Computer Science, University of Milan, Milano,
+Lombardia, Italy; e-mail: francesco.periti@unimi.it; Stefano Montanelli, Computer Science, University of Milan, Milano,
+Lombardia, Italy; e-mail: stefano.montanelli@unimi.it.
+This work is licensed under a Creative Commons Attribution International 4.0 License.
+© 2024 Copyright held by the owner/author(s).
+ACM 0360-0300/2024/06-ART282
+https://doi.org/10.1145/3672393
+ACM Comput. Surv., Vol. 56, No. 11, Article 282. Publication date: June 2024."
+5c778b62dee6cf03cfecb33b3ae232ad7b87fa2a23f39ad6e591cec913bd0cab.pdf	Natural Language Processing (2026), 32, pp. 391–429 doi:10.1017/nlp.2026.10032 SURVEY PAPER Lexical semantic change detection: A survey of tasks, benchmarks, models, and potential impacts in digital humanities and social sciences Jing Chen1 , Emmanuele Chersoni2 , Dominik Schlechtweg3 and Chu-Ren Huang1	Jing Chen1 , Emmanuele Chersoni2 , Dominik Schlechtweg3 and Chu-Ren Huang1	2026	D:20260715190654+05'30'	D:20260810091031+00'00'	"Natural Language Processing (2026), 32, pp. 391–429
+doi:10.1017/nlp.2026.10032
+SURVEY PAPER
+Lexical semantic change detection: A survey of tasks,
+benchmarks, models, and potential impacts in digital
+humanities and social sciences
+Jing Chen1 , Emmanuele Chersoni2 , Dominik Schlechtweg3 and Chu-Ren Huang1
+1Department of Language Science and Technology, The Hong Kong Polytechnic University, Hong Kong, Hong Kong,
+2Language Science and Technology/Division of Artiﬁcial Intelligence and the Humanities, Hong Kong Polytechnic
+University Faculty of Humanities, Hong Kong, Hong Kong, and 3Institute for Natural Language Processing, University of
+Stuttgart, Faculty 5 Computer Science, Electrical Engineering and Information Technology, Stuttgart, Germany
+Corresponding author: Emmanuele Chersoni; Email: emmanuele.chersoni@polyu.edu.hk
+(Received 15 November 2024 UTC; revised 27 April 2026 UTC; accepted 2 June 2026 UTC;
+ﬁrst published online 10 July 2026 UTC)
+Abstract
+Lexical semantic change (LSC) detection investigates changes in word meaning over time, focusing on
+language use at the lexical-semantic level from a diachronic perspective. The ﬁeld has made signiﬁcant
+progress over the past two decades, driven by the increased availability of multilingual benchmarks,
+notable performance improvements, and growing interdisciplinary applications. In this paper, we review
+the evolution of LSC models and benchmark constructions within the context of popular shared tasks.
+By categorizing LSC models into generations deﬁned by key components, our investigation suggests that
+performance breakthroughs have been largely driven by advances in semantic representations, transition-
+ing from count-based models to recent transformer-based approaches. Notably, transformer models have
+established themselves as state-of-the-art by integrating Word-in-Context tasks, which emphasize semantic
+proximity in context. Furthermore, we review substantial studies that primarily leverage diachronic word
+embeddings to explore political, social, and cultural contexts beyond the linguistic domain. Our work pro-
+vides valuable insights for future model development and encourages further interdisciplinary exploration
+within digital humanities and social sciences.
+Keywords: Lexical semantic change; human evaluation; LSC models; interdisciplinary applications
+1. Introduction
+The meanings of words evolve over time in the context of human activities, for example game
+gained the speciﬁc meaning of video games while losing its earlier association with gambling (Li,
+Huang, and Wang 2020), and gay obtained its new usage in the LGBT contexts from the 1990s
+(Wijaya and Yeniterzi 2011; Hamilton, Leskovec, and Jurafsky 2016c). Studies on lexical semantic
+change (LSC) have long been the tenet of historical semantics (Brèal et al. 1900; Bloomﬁeld, 1935;
+Traugott, 1985; Geeraerts, 1997, 2010). Recently, LSC detection has attracted growing attention
+in the computational linguistics community, where it is formulated as an automatic task in which
+models assess whether and how a word has changed its meaning over time (Tang, 2018; Kutuzov
+et al. 2018;Tahmasebiet al. 2021; Periti and Montanelli 2024).a
+aSince most studies on semantic change are performed at the lexical level (Campbell, 2013), we do not strictly differentiate
+lexical semantic change and semantic change in the current survey.
+C© The Author(s), 2026. Published by Cambridge University Press. This is an Open Access article, distributed under the terms of the
+Creative Commons Attribution licence (https://creativecommons.org/licenses/by/4.0/), which permits unrestricted re-use, distribution and
+reproduction, provided the original article is properly cited.
+https://doi.org/10.1017/nlp.2026.10032 Published online by Cambridge University Press"
+7a6035a9648906d17b9e15ac385540c7ee3e5f4f48bc4063bf7c1a2a2e5a9dd4.pdf	May 26-27, 2022 ©2022 Association for Computational Linguistics Do Not Fire the Linguist: Grammatical Profiles Help Language Models Detect Semantic Change Mario Giulianelli∗ ILLC, University of Amsterdam m.giulianelli@uva.nl Andrey Kutuzov∗ University of Oslo		May 26-27, 2022	D:20220503095349+02'00'	D:20220503095349+02'00'	"Proceedings of the 3rd Workshop on Computational Approaches to Historical Language Change, pages 54 - 67
+May 26-27, 2022 ©2022 Association for Computational Linguistics
+Do Not Fire the Linguist:
+Grammatical Profiles Help Language Models Detect Semantic Change
+Mario Giulianelli∗
+ILLC, University of Amsterdam
+m.giulianelli@uva.nl
+Andrey Kutuzov∗
+University of Oslo
+andreku@ifi.uio.no
+Lidia Pivovarova
+University of Helsinki
+first.last@helsinki.fi
+Abstract
+Morphological and syntactic changes in word
+usage—as captured, e.g., by grammatical
+profiles—have been shown to be good predic-
+tors of a word’s meaning change. In this work,
+we explore whether large pre-trained contex-
+tualised language models, a common tool for
+lexical semantic change detection, are sensitive
+to such morphosyntactic changes. To this end,
+we first compare the performance of grammati-
+cal profiles against that of a multilingual neural
+language model (XLM-R) on 10 datasets, cov-
+ering 7 languages, and then combine the two
+approaches in ensembles to assess their com-
+plementarity. Our results show that ensembling
+grammatical profiles with XLM-R improves se-
+mantic change detection performance for most
+datasets and languages. This indicates that
+language models do not fully cover the fine-
+grained morphological and syntactic signals
+that are explicitly represented in grammatical
+profiles.
+An interesting exception are the test sets where
+the time spans under analysis are much longer
+than the time gap between them (for exam-
+ple, century-long spans with a one-year gap be-
+tween them). Morphosyntactic change is slow
+so grammatical profiles do not detect in such
+cases. In contrast, language models, thanks to
+their access to lexical information, are able to
+detect fast topical changes.
+1 Introduction
+Human language is in continuous evolution. New
+word senses arise, and existing senses can change
+or disappear over time as a result of social and cul-
+tural dynamics or technological advances. NLP
+practitioners have become increasingly interested
+in this diachronic perspective of semantics. Some
+works focus on constructing, testing and improv-
+ing psycholinguistic and sociolinguistic theories of
+meaning change (Xu and Kemp, 2015; Hamilton
+∗ Equal contribution, the authors are listed alphabetically.
+et al., 2016; Goel et al., 2016; Noble et al., 2021);
+others are concerned with surveying how the mean-
+ing of words has evolved historically (Garg et al.,
+2018; Kozlowski et al., 2019) or how it is currently
+transforming in public discourse (Azarbonyad et al.,
+2017; Del Tredici et al., 2019). Recently, we also
+see increased interest in more application-oriented
+work, with efforts to develop adaptive learning sys-
+tems that can remain up-to-date with humans’ con-
+tinuously evolving language use (temporal gener-
+alization; Lazaridou et al., 2021).
+An increasingly popular way to determine
+whether and to what degree the meaning of words
+has changed over time is to use ‘contextualised’
+(or ‘token-based’) word embeddings extracted
+from large pre-trained language models (Giulianelli
+et al., 2020; Montariol et al., 2021) as they encode
+rich, context-sensitive semantic information. How-
+ever, it has also been shown recently that changes
+in the frequency distribution of morphological and
+syntactic features of words, as captured by gram-
+matical profiles, can also be employed for lexi-
+cal semantic change detection (Giulianelli et al.,
+2021), with competitive performance. These are,
+to some extent, two opposing approaches: while
+language models (LMs) are largely based on word
+co-occurrence statistics, grammatical profiles are
+de-lexicalised and rely on explicit linguistic infor-
+mation.
+Although they are superficially unaware of mor-
+phology and syntax, LMs have been shown to cap-
+ture approximations of grammatical information in
+their deep representations (Warstadt et al., 2020).
+Yet are these sufficient to detect meaning shifts
+that are accompanied by morphosyntactic changes
+in word usage? We hypothesise that this is not
+the case, and to test this hypothesis, we combine
+LM-based methods and grammatical profiles into
+ensemble models of lexical semantic change detec-
+tion.1 If adding grammatical profiles to LMs re-
+1Throughout the paper, we refer to the systems that com-
+54"
+8a0482253b6b517b64fc60250eb1c4b2a712e854e4aac0187a81350edaf4fb62.pdf	December 20-24, 2025 ©2025 Association for Computational Linguistics XL-DURel: Finetuning Sentence Transformers for Ordinal Word-in-Context Classification Sachin Yadav, Dominik Schlechtweg Institute for Natural Language Processing, University of Stuttgart	Proceedings of the 14th International Joint Conference on Natural Language Processing and the 4th Conference of the Asia-Pacific Chapter of the Association for	December 20-24, 2025	D:20251210125252+08'00'	D:20251210125252+08'00'	"Proceedings of the 14th International Joint Conference on Natural Language Processing and the 4th Conference of the Asia-Pacific Chapter of the Association for
+Computational Linguistics, pages 338–351
+December 20-24, 2025 ©2025 Association for Computational Linguistics
+XL-DURel: Finetuning Sentence Transformers for Ordinal
+Word-in-Context Classification
+Sachin Yadav, Dominik Schlechtweg
+Institute for Natural Language Processing, University of Stuttgart
+sachindv42@gmail.com, schlecdk@ims.uni-stuttgart.de
+Abstract
+We propose XL-DURel, a finetuned, multilin-
+gual Sentence Transformer model optimized
+for ordinal Word-in-Context classification. We
+test several loss functions for regression and
+ranking tasks managing to outperform previ-
+ous models on ordinal and binary data with a
+ranking objective based on angular distance in
+complex space. We further show that binary
+WiC can be treated as a special case of ordinal
+WiC and that optimizing models for the gen-
+eral ordinal task improves performance on the
+more specific binary task. This paves the way
+for a unified treatment of WiC modeling across
+different task formulations.
+1 Introduction
+The Ordinal Graded Word-in-Context (OGWiC)
+task asks to predict the level of semantic proxim-
+ity between two word usages on an ordinal scale
+(Schlechtweg et al., 2025). While it builds on
+the earlier WiC (Pilehvar and Camacho-Collados,
+2019) and GWiC (Armendariz et al., 2020) tasks,
+it can be distinguished from these by being for-
+mulated as an ordinal classification task (Sakai,
+2021). This is similar to ranking in that labels
+are inherently ranked, but also similar to classifi-
+cation in that exact labels have to be predicted for
+each test instance, instead of merely an ordering of
+instances as in ranking tasks. State-of-the-art OG-
+WiC models employ pre-trained Language Mod-
+els like XLM-R (Conneau et al., 2019) to gener-
+ate contextualized embeddings for the target word
+in two different contexts and finetune these with
+loss functions tailored for binary or nominal data
+such as the contrastive or the cross-entropy loss
+(e.g. Cassotti et al., 2023; Kuklin and Arefyev,
+2025). We conjecture that these models do not
+sufficiently exploit the ranking signal provided by
+OGWiC training data. In this study, we aim to over-
+come this limitation by employing loss functions
+directly optimizing ranking or regression objec-
+tives. We compare these against previous models
+trained with binary classification objectives and
+manage to outperform the latter on ordinal and
+binary data with a ranking objective based on an-
+gular distance in complex space. By improving
+performance on the binary and the ordinal formula-
+tion of the task through the same model, we pave
+the way for a unified treatment of WiC modeling.
+We publish our top-performing model, XL-DURel,
+which can be employed as highly optimized, fine-
+grained and multilingual contextualized embedder
+for word-meaning-related tasks.1
+2 Related Work
+2.1 WiC Task
+The challenge of capturing the dynamic semantics
+of words has led to the development of various
+evaluation benchmarks. One notable contribution
+in this area is the Word-in-Context (WiC) task and
+the corresponding dataset, introduced by Pilehvar
+and Camacho-Collados (2019). The WiC task is
+designed to assess context-sensitive word repre-
+sentations by framing it as a binary classification
+problem. In this task, each instance consists of
+a target word w, and two usages (or sentences)
+u1 and u2. The objective is to determine whether
+the meaning of the target word remains consistent
+across the two usages. If the meaning is the same,
+the instance is labeled ‘TRUE’ (or ‘1’) as in pair
+(1,2):
+(1) The expanded window will give us time to
+catch the thieves.
+(2) You have a two-hour window of clear weather
+to finish working on the lawn.
+If the meaning differs, it is labeled ‘FALSE’ (or
+‘0’) as in pair (3,4):
+1https://huggingface.co/sachinn1/xl-durel
+338"
+a58ff0f60c2c696132f4b5613a110b1f7e0156ea67a9f40eb7d61b2ce7425221.pdf	Diachronic Usage Relatedness (DURel): A Framework for the Annotation of Lexical Semantic Change	Dominik Schlechtweg ; Sabine Schulte im Walde ; Stefanie Eckmann	2018	D:20180511124058-07'00'	D:20180511124058-07'00'	"Proceedings of NAACL-HLT 2018, pages 169–174
+New Orleans, Louisiana, June 1 - 6, 2018. c©2018 Association for Computational Linguistics
+Diachronic Usage Relatedness (DURel):
+A Framework for the Annotation of Lexical Semantic Change
+∗Dominik Schlechtweg, ∗Sabine Schulte im Walde, †Stefanie Eckmann
+∗Institute for Natural Language Processing, University of Stuttgart, Germany
+†Historical and Indo-European Linguistics, LMU Munich, Germany
+dominik.schlechtweg@ims.uni-stuttgart.de, schulte@ims.uni-stuttgart.de,
+stefanie.eckmann@campus.lmu.de
+Abstract
+We propose a framework that extends syn-
+chronic polysemy annotation to diachronic
+changes in lexical meaning, to counter-
+act the lack of resources for evaluating
+computational models of lexical semantic
+change. Our framework exploits an intu-
+itive notion of semantic relatedness, and
+distinguishes between innovative and re-
+ductive meaning changes with high inter-
+annotator agreement. The resulting test
+set for German comprises ratings from ﬁve
+annotators for the relatedness of 1,320 use
+pairs across 22 target words.
+1 Introduction
+We see an increasing interest in the automatic de-
+tection of semantic change in computational lin-
+guistics (Hamilton et al., 2016; Frermann and La-
+pata, 2016; Schlechtweg et al., 2017, i.a.), moti-
+vated by expected performance improvements of
+practical NLP applications, or theoretical inter-
+est in language or cultural change. However, a
+major obstacle in the computational modeling of
+semantic change is evaluation (Lau et al., 2012;
+Cook et al., 2014; Frermann and Lapata, 2016;
+Dubossarsky et al., 2017). Most importantly,
+there is no reliable test set of semantic change
+for any language that goes beyond a small set
+of hand-selected targets. We counteract this lack
+of resources by extending a framework of syn-
+chronic polysemy annotation to the annotation of
+Diachronic Usage Relatedness (DURel). DURel
+has a strong theoretical basis and at the same time
+makes use of established synchronic procedures
+that rely on the intuitive notion of semantic relat-
+edness. The annotations distinguish between in-
+novative and reductive meaning change with high
+inter-annotator agreement. DURel is language-
+independent and thus applicable across languages;
+this paper introduces the ﬁrst test set of lexical se-
+mantic change for German.
+2 Related Work
+A large number of studies has been performed
+on synchronic word sense annotation (see Ide and
+Pustejovsky, 2017 for an overview). Within this
+set, our paper is most related to work focusing on
+graded polysemy annotation. Most prominently,
+Soares da Silva (1992) is interested in the ques-
+tion of whether the theoretical distinction between
+polysemy and homonymy can be experimentally
+veriﬁed; Brown (2008) wants to know how ﬁne-
+grained word senses are, and Erk et al. (2009,
+2013) examine whether we should adopt a graded
+notion of word meaning.
+In contrast, there is little work on annota-
+tion with a focus on semantic change, despite
+the growing interest and modeling efforts in the
+ﬁeld of semantic change detection. Lau et al.
+(2012) and Cook et al. (2014) aim at verifying
+the semantic developments of their targets by a
+quasi-annotation procedure of dictionary entries,
+however without reporting inter-annotator agree-
+ment or other measures of reliability. Gulor-
+dava and Baroni (2011) ask annotators for their
+intuitions about changes but without direct re-
+lation to language data. Bamman and Crane
+(2011) exploit aligned translated texts as source of
+word senses and conduct a very limited annotation
+study on Latin texts from different time periods.
+Schlechtweg et al. (2017) propose a small-scale
+annotation of metaphoric change, but altogether
+there is no standard test set across languages that
+goes beyond a few hand-selected examples.
+3 Lexical Semantic Change
+It is well-known that lexical semantic change and
+polysemy are tightly connected. For example,
+Blank (1997) develops an elaborate theory where
+polysemy is the synchronic, observable result of
+169"
+bad0e673e89a20e250d80a1191dd5d3b4d8b4f789817b31bc9146f3cf3470739.pdf	November 12-16, 2024 ©2024 Association for Computational Linguistics More DWUGs: Extending and Evaluating Word Usage Graph Datasets in Multiple Languages Dominik Schlechtweg1, Pierluigi Cassotti2, Bill Noble2, David Alfter2, Sabine Schulte im Walde1, Nina Tahmasebi2	More DWUGs: Extending and Evaluating	2024	D:20241031223300Z	D:20241031223300Z	"Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing, pages 14379–14393
+November 12-16, 2024 ©2024 Association for Computational Linguistics
+More DWUGs: Extending and Evaluating
+Word Usage Graph Datasets in Multiple Languages
+Dominik Schlechtweg1, Pierluigi Cassotti2, Bill Noble2, David Alfter2,
+Sabine Schulte im Walde1, Nina Tahmasebi2
+1University of Stuttgart, 2University of Gothenburg
+Abstract
+Word Usage Graphs (WUGs) represent hu-
+man semantic proximity judgments for pairs
+of word uses in a weighted graph, which can
+be clustered to infer word sense clusters from
+simple pairwise word use judgments, avoiding
+the need for word sense deﬁnitions. SemEval-
+2020 Task 1 provided the ﬁrst and to date
+largest manually annotated, diachronic WUG
+dataset. In this paper, we check the robust-
+ness and correctness of the annotations by con-
+tinuing the SemEval annotation algorithm for
+two more rounds and comparing against an es-
+tablished annotation paradigm. Further, we
+test the reproducibility by resampling a new,
+smaller set of word uses from the SemEval
+source corpora and annotating them. Our work
+contributes to a better understanding of the
+problems and opportunities of the WUG anno-
+tation paradigm and points to future improve-
+ments.
+1 Introduction
+In recent years, a new annotation paradigm for
+word senses has emerged under the name of Word
+Usage Graphs (WUGs, Schlechtweg et al., 2020,
+2021d). In this paradigm, humans provide se-
+mantic proximity judgments of pairs of word uses
+(also known as Word-in-Context, WiC), which are
+then represented in a weighted graph and clus-
+tered with a graph clustering algorithm, as dis-
+played in Figure 1 showing a selection of clus-
+tered graphs from multiple WUG datasets. In this
+way, word sense clusters can be inferred from sim-
+ple pairwise word use judgments, avoiding the
+need for a sense inventory, which can be tedious
+to create. While, up to now, this approach has
+been applied mainly within the ﬁeld of Lexical Se-
+mantic Change Detection (LSCD) (e.g. Kurtyigit
+et al., 2021; Zamora-Reina et al., 2022; Chen et al.,
+2023), it can be applied generally in a Word Sense
+Induction (WSI) setting (Aksenova et al., 2022)
+or for Word Sense Disambiguation (WSD) when
+combined with a sense labeling procedure for
+word sense clusters (cf. Giulianelli et al., 2023).
+As a recent approach to the study of word
+senses, the WUG annotation paradigm brings
+many open questions and uncertainties relating
+to reduction of annotation load (see Section 4.1),
+clustering of the annotated graphs as well as the
+stability and reproducibility of the resulting clus-
+ters. In this paper, we try to answer some of
+these questions relying on the ﬁrst large WUG
+dataset created in the SemEval-2020 Task 1 on
+Unsupervised Lexical Semantic Change Detection
+(Schlechtweg et al., 2020). We add additional
+rounds of annotation to the English, German and
+Swedish datasets, to more densely populate the
+graphs and make the inferred sense clusters and
+semantic change scores more reliable. This allows
+a comparison against the earlier inferred clusters
+and scores. We also compare the inferred clusters
+over annotation rounds against an external gold
+standard of sense deﬁnition annotations in German
+(Schlechtweg et al., 2024c). In this way, we test
+the validity of previous clusterings. We also eval-
+uate cluster robustness by measuring the cluster-
+ing variance with different degrees of noise intro-
+duced to the annotation. Further, to test the repli-
+cability of the SemEval data, we completely re-
+sample and annotate a small new set of word uses
+from the SemEval source corpora. We hope this
+paper contributes to a better understanding of the
+problems and opportunities of the WUG annota-
+tion paradigm and points to future improvements
+in the process. We summarize our contributions
+going beyond previous work: (i) Our work adds
+thousands of additional judgments to the datasets
+created by Schlechtweg et al. (2021d) and Kur-
+tyigit et al. (2021) and thus makes them much
+more densely annotated.1 These datasets can be
+1 The updated datasets can be found at
+www.ims.uni-stuttgart.de/data/wugs. The
+updated datasets are DWUG EN/DE/SV V3.0.0, DWUG
+EN/DE/SV resampled V1.0.0 and DiscoWUG V2.0.0.
+14379"
+bb4d436d0a9abb7c2a95e39dfe174d989eff5e15270bdeb341616a9aa01469a5.pdf	July 9-14, 2023 ©2023 Association for Computational Linguistics Interpretable Word Sense Representations via Definition Generation: The Case of Semantic Change Analysis Mario Giulianelli◁, Iris Luden◁, Raquel Fernández◁, Andrey Kutuzov⋄ ◁University of Amsterdam ⋄University of Oslo		3130	D:20230708140523+02'00'	D:20230708140523+02'00'	"Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics
+Volume 1: Long Papers, pages 3130–3148
+July 9-14, 2023 ©2023 Association for Computational Linguistics
+Interpretable Word Sense Representations via Definition Generation:
+The Case of Semantic Change Analysis
+Mario Giulianelli◁, Iris Luden◁, Raquel Fernández◁, Andrey Kutuzov⋄
+◁University of Amsterdam ⋄University of Oslo
+m.giulianelli@uva.nl, irisluden@gmail.com,
+raquel.fernandez@uva.nl, andreku@ifi.uio.no
+Abstract
+We propose using automatically generated
+natural language definitions of contextualised
+word usages as interpretable word and word
+sense representations. Given a collection of
+usage examples for a target word, and the corre-
+sponding data-driven usage clusters (i.e., word
+senses), a definition is generated for each usage
+with a specialised Flan-T5 language model,
+and the most prototypical definition in a usage
+cluster is chosen as the sense label. We demon-
+strate how the resulting sense labels can make
+existing approaches to semantic change analy-
+sis more interpretable, and how they can allow
+users—historical linguists, lexicographers, or
+social scientists—to explore and intuitively
+explain diachronic trajectories of word mean-
+ing. Semantic change analysis is only one of
+many possible applications of the ‘definitions
+as representations’ paradigm. Beyond being
+human-readable, contextualised definitions
+also outperform token or usage sentence embed-
+dings in word-in-context semantic similarity
+judgements, making them a new promising
+type of lexical representation for NLP.
+1 Introduction
+Accurate semantic understanding in language tech-
+nologies is typically powered by distributional
+word representations and pre-trained language mod-
+els (LMs). Due to their subsymbolic nature, how-
+ever, such methods lack in explainability and in-
+terpretability, leading to insufficient trust in end
+users. An example application which requires
+capturing word meaning with its nuanced context-
+determined modulations is lexical semantic change
+analysis, a task which consists in detecting whether
+a word’s meaning has changed over time, for
+example by acquiring or losing a sense. Mod-
+ern semantic change detection systems rely on
+static and contextualised word representations, LM-
+based lexical replacement, grammatical profiles,
+supervised word sense and word-in-context disam-
+biguation (Kutuzov et al., 2018; Tahmasebi et al.,
+2021). But the main potential end users of these
+technologies—historical linguists, lexicographers,
+and social scientists—are still somewhat reluctant
+to adopt them precisely because of their lack of ex-
+planatory power. Lexicographers, for instance, are
+not satisfied with detecting that a word has or hasn’t
+changed its meaning over the last ten years; they
+want descriptions of old and new senses in human-
+readable form, possibly accompanied by additional
+layers of explanation, e.g., specifying the type of
+semantic change (such as broadening, narrowing,
+and metaphorisation) the word has undergone.
+Our work is an attempt to bridge the gap be-
+tween computational tools for semantic understand-
+ing and their users. We propose to replace black-
+box contextualised token embeddings produced by
+large LMs with a new type of interpretable lex-
+ical semantic representation: automatically gen-
+erated contextualised word definitions (Gardner
+et al., 2022). In this paradigm, the usage of the
+word ‘apple’ in the sentence ‘She tasted a fresh
+green apple’ is represented not with a dense high-
+dimensional vector but with the context-dependent
+natural language definition ‘EDIBLE FRUIT’. With
+an extended case study on lexical semantic change
+analysis, we show that moving to the more abstract
+meaning space of definitions allows practitioners to
+obtain explainable predictions from computational
+systems, while leading to superior performance on
+semantic change benchmarks compared to state-of-
+the-art token-based approaches.
+This paper makes the following contributions.1
+1. We show that word definitions automatically
+generated with a specialised language model,
+fine-tuned for this purpose, can serve as in-
+terpretable representations for polysemous
+words (§5). Pairwise usage similarities be-
+tween contextualised definitions approximate
+human semantic similarity judgements better
+1All the code we used can be found at https://
+github.com/ltgoslo/definition_modeling.
+3130"
+c630f846573906e60f49872aeb981e8d65f6f3463aa9c24cdb2fb04f71c35fc9.pdf	A Systematic Comparison of Contextualized Word Embeddings for Lexical Semantic Change Submitted to NAACL 2024 Francesco Periti University of Milan Via Celoria, 18 20133 Milano, Italy francesco.periti@unimi.it Nina Tahmasebi University of Gothenburg Renströmsgatan 6		2024	D:20240311015542Z	D:20240311015542Z	"A Systematic Comparison of Contextualized Word Embeddings for
+Lexical Semantic Change
+Submitted to NAACL 2024
+Francesco Periti
+University of Milan
+Via Celoria, 18
+20133 Milano, Italy
+francesco.periti@unimi.it
+Nina Tahmasebi
+University of Gothenburg
+Renströmsgatan 6
+40530 Göteborg, Sweden
+nina.tahmasebi@gu.se
+Abstract
+Contextualized embeddings are the pre-
+ferred tool for modeling Lexical Semantic
+Change (LSC). Current evaluations typically fo-
+cus on a specific task known as Graded Change
+Detection (GCD). However, performance com-
+parison across work are often misleading due
+to their reliance on diverse settings. In this
+paper, we evaluate state-of-the-art models and
+approaches for GCD under equal conditions.
+We further break the LSC problem into Word-
+in-Context (WiC) and Word Sense Induction
+(WSI) tasks, and compare models across these
+different levels. Our evaluation is performed
+across different languages on eight available
+benchmarks for LSC, and shows that (i) APD
+outperforms other approaches for GCD; (ii)
+XL-LEXEME outperforms other contextual-
+ized models for WiC, WSI, and GCD, while
+being comparable to GPT-4; (iii) there is a clear
+need for improving the modeling of word mean-
+ings, as well as focus on how, when, and why
+these meanings change, rather than solely fo-
+cusing on the extent of semantic change.
+1 Introduction
+Lexical Semantic Change (LSC) is the problem of
+automatically identifying words that change their
+meaning over time (Montanelli and Periti, 2023;
+Tahmasebi et al., 2021; Kutuzov et al., 2018; Tang,
+2018). The interest in this problem has been signif-
+icantly fueled by the advent of word embeddings
+and modern language models. After more than
+a decade of ad hoc evaluation, a new evaluation
+framework was recently introduced, aimed at as-
+sessing and comparing the performance of different
+models and approaches (Schlechtweg et al., 2020).
+This framework was adopted to create benchmarks
+in different languages. Each benchmark includes
+a diachronic corpus spanning two time periods,
+along with a list of target words and tasks aimed
+at detecting word meaning change over time. The
+most popular task, known as Graded Change
+Detection (GCD), consists of ranking a list of
+target words based on their degree of change.
+The initial excitement for word embeddings
+prompted researchers and practitioners to solve
+the GCD task by using static embedding mod-
+els (Schlechtweg et al., 2020; Shoemark et al.,
+2019). However, the shift towards more advanced
+Transformer architectures has established the use
+of contextualized embedding models as the pre-
+ferred tool for addressing GCD (Montanelli and
+Periti, 2023; Kutuzov et al., 2022b). On one hand,
+these models distinguish the different meanings of
+a word by contextualizing each occurrence with a
+different embedding. On the other hand, the gen-
+eration and processing of contextualized embed-
+dings across entire corpora pose scalability chal-
+lenges, both in terms of time and memory consump-
+tion (Periti et al., 2022; Montariol et al., 2021). Dif-
+ferent strategies have been adopted to tackle these
+challenges, leading to a proliferation of evaluations
+across diverse settings (e.g., limited samples of
+benchmarks) and conditions (e.g., pre-trained vs.
+fine-tuned models). As a result, these evaluations
+on GCD hinder a fair comparison among the perfor-
+mance of different models and approaches, thereby
+deviating from the original goal of the framework.
+Moreover, while the GCD task is attracting more
+and more evaluations, it addresses only a partial
+complexity inherent to the established framework.
+Notably, the framework includes three distinct as-
+pects (Schlechtweg et al., 2021):
+i) semantic proximity judgments of word in-
+context,
+ii) word sense induction based on proximity
+judgments,
+iii) quantification of semantic change from in-
+duced senses.
+arXiv:2402.12011v3  [cs.CL]  8 Mar 2024"
+d19797d2f3ecb53a2c54a5362efbc73ef09ca90a8ddc8027d051efad5bc007c5.pdf	SemEval-2020 Task 1: Unsupervised Lexical Semantic Change Detection	Dominik Schlechtweg ; Barbara McGillivray ; Simon Hengchen ; Haim Dubossarsky ; Nina Tahmasebi	December 12, 2020	D:20200817130909Z	D:20200817130909Z	"Proceedings of the 14th International Workshop on Semantic Evaluation, pages 1–23
+Barcelona, Spain (Online), December 12, 2020.
+1
+SemEval-2020 Task 1:
+Unsupervised Lexical Semantic Change Detection
+Dominik Schlechtweg,♣ Barbara McGillivray,♦,♥ Simon Hengchen,♠∗
+Haim Dubossarsky,♥ Nina Tahmasebi♠
+semeval2020lexicalsemanticchange@turing.ac.uk
+♣University of Stuttgart, ♦The Alan Turing Institute, ♥University of Cambridge
+♠University of Gothenburg
+Abstract
+Lexical Semantic Change detection, i.e., the task of identifying words that change meaning
+over time, is a very active research area, with applications in NLP, lexicography, and linguistics.
+Evaluation is currently the most pressing problem in Lexical Semantic Change detection, as no
+gold standards are available to the community, which hinders progress. We present the results of
+the ﬁrst shared task that addresses this gap by providing researchers with an evaluation framework
+and manually annotated, high-quality datasets for English, German, Latin, and Swedish. 33 teams
+submitted 186 systems, which were evaluated on two subtasks.
+1 Overview
+Recent years have seen an exponentially rising interest in computational Lexical Semantic Change (LSC)
+detection (Tahmasebi et al., 2018; Kutuzov et al., 2018). However, the ﬁeld is lacking standard evaluation
+tasks and data. Almost all papers differ in how the evaluation is performed and what factors are considered
+in the evaluation. Very few are evaluated on a manually annotated diachronic corpus (McGillivray et al.,
+2019; Perrone et al., 2019; Schlechtweg et al., 2019, e.g.). This puts a damper on the development of
+computational models for LSC, and is a barrier for high-quality, comparable results that can be used in
+follow-up tasks.
+We report the results of the ﬁrst SemEval shared task on Unsupervised LSC detection.1 We introduce
+two related subtasks for computational LSC detection, which aim to identify the change in meaning of
+words over time using corpus data. We provide a high-quality multilingual (English, German, Latin,
+Swedish) LSC gold standard relying on approximately 100,000 instances of human judgment. For the
+ﬁrst time, it is possible to compare the variety of proposed models on relatively solid grounds and across
+languages, and to put previously reached conclusions on trial. We may now provide answers to questions
+concerning the performance of different types of semantic representations (such as token embeddings vs.
+type embeddings, and topic models vs. vector space models), alignment methods and change measures.
+We provide a thorough analysis of the submitted results uncovering trends for models and opening
+perspectives for further improvements. In addition to this, the CodaLab website will remain open to
+allow any reader to directly and easily compare their results to the participating systems. We expect the
+long-term impact of the task to be signiﬁcant, and hope to encourage the study of LSC in more languages
+than are currently studied, in particular less-resourced languages.
+2 Subtasks
+For the proposed tasks we rely on the comparison of two time-speciﬁc corpora C1 and C2. While this
+simpliﬁes the LSC detection problem, it has two main advantages: (i) it reduces the number of time
+periods for which data has to be annotated, so we can annotate larger corpus samples and hence more
+reliably represent the sense distributions of target words; (ii) it reduces the task complexity, allowing
+∗ SH was afﬁliated with the University of Helsinki and the University of Geneva for most of this work.
+1https://languagechange.org/semeval. In the remainder of this paper, “CodaLab” refers to this URL.
+This work is licensed under a Creative Commons Attribution 4.0 International License. License details: http://
+creativecommons.org/licenses/by/4.0/."
+dcf4d86b4332db09104f5b99016370fbd7a8a236602f803b6b953c98f94dd0a4.pdf	Sense through time: diachronic word sense annotations for word sense induction and Lexical Semantic Change Detection	Dominik Schlechtweg	2025	D:20240916064512+05'30'	D:20250419115903+05'30'	"Vol.:(0123456789)
+Language Resources and Evaluation (2025) 59:1431–1465
+https://doi.org/10.1007/s10579-024-09771-7
+ORIGINAL PAPER
+Sense through time: diachronic word sense annotations 
+for word sense induction and Lexical Semantic Change 
+Detection
+Dominik Schlechtweg1 · Frank D. Zamora‑Reina2 · Felipe Bravo‑Marquez2 · 
+Nikolay Arefyev3
+Accepted: 20 August 2024 / Published online: 20 September 2024 
+© The Author(s) 2024
+Abstract
+There has been extensive work on human word sense annotation, i.e., manually labe-
+ling word uses in natural texts according to their senses. Such labels were primarily 
+created for the tasks of Word Sense Disambiguation (WSD) and Word Sense Induc-
+tion (WSI). However, almost all datasets annotated with word senses are synchronic 
+datasets, i.e., contain texts created in a relatively short period of time and often do 
+not provide the creation date of the texts. This ignores possible applications in dia-
+chronic-historic settings, where the aim is to induce or disambiguate historical word 
+senses or changes in senses across time. To facilitate investigations into histori-
+cal WSD and WSI and to establish connections with the task of Lexical Semantic 
+Change Detection (LSCD), there is a crucial need for historical word sense-anno-
+tated data. Hence, we created a new reliable diachronic WSD/WSI dataset ‘DWUG 
+DE Sense’. We describe the preparation and annotation and analyze central statistics. 
+We then describe a thorough evaluation of different prediction systems for jointly 
+solving both WSI and LSCD tasks. All our systems are based on a state-of-the-art 
+architecture that combines Word-in-Context models and graph clustering techniques 
+with different hyperparameter settings. Our findings reveal that using the WSI task 
+as optimization criterion yields better results for both tasks even when the LSCD 
+task is the focal point of optimization. This underscores that although both tasks are 
+related, WSI seems to be more general and able to incorporate the LSCD task.
+Keywords Word sense induction · Word sense disambiguation · Lexical semantic 
+change detection · Word-in-context · Historical · Diachronic
+D. Schlechtweg and F. D. Zamora-Reina have contributed equally to this work.
+Extended author information available on the last page of the article"
+f875b3dbafd6ee0876bc7dd639a3c7533911a73f146f0bed58e12626df4d18eb.pdf	August 11-16, 2024 ©2024 Association for Computational Linguistics Definition generation for lexical semantic change detection Mariia Fedorova and Andrey Kutuzov and Yves Scherrer University of Oslo {mariiaf,andreku,yvessc}@ifi.uio.no Abstract We use contextualized word definitions gen-	Mariia Fedorova and Andrey Kutuzov and Yves Scherrer	2024	D:20240924190334+01'00'	D:20240924190334+01'00'	"Findings of the Association for Computational Linguistics: ACL 2024, pages 5712–5724
+August 11-16, 2024 ©2024 Association for Computational Linguistics
+Definition generation for lexical semantic change detection
+Mariia Fedorova and Andrey Kutuzov and Yves Scherrer
+University of Oslo
+Norway
+{mariiaf,andreku,yvessc}@ifi.uio.no
+Abstract
+We use contextualized word definitions gen-
+erated by large language models as semantic
+representations in the task of diachronic lexical
+semantic change detection (LSCD). In short,
+generated definitions are used as ‘senses’, and
+the change score of a target word is retrieved
+by comparing their distributions in two time
+periods under comparison. On the material of
+five datasets and three languages, we show that
+generated definitions are indeed specific and
+general enough to convey a signal sufficient to
+rank sets of words by the degree of their seman-
+tic change over time. Our approach is on par
+with or outperforms prior non-supervised sense-
+based LSCD methods. At the same time, it
+preserves interpretability and allows to inspect
+the reasons behind a specific shift in terms of
+discrete definitions-as-senses. This is another
+step in the direction of explainable semantic
+change modeling.
+1 Introduction and related work
+Lexical semantic change detection (LSCD) meth-
+ods up to now have mostly been based on token
+embeddings produced by large language models.
+While efficient, when measured on the existing
+benchmarks like diachronic word usage graphs
+(Schlechtweg et al., 2021), these methods are
+largely non-interpretable and produce rather ab-
+stract ‘change scores’. On the other hand, histori-
+cal linguistics usually deals with semantic change
+in terms of discrete and interpretable senses being
+lost or gained (or changing their frequency).
+Recently, a number of works were published
+which made an attempt to bridge this gap. In par-
+ticular, Tang et al. (2023) proposed a sense distri-
+bution based LSCD method. Basically, they per-
+form word sense disambiguation (WSD) on every
+occurrence of a target word in two diachronic cor-
+pora, using pre-trained sense embeddings (based on
+WordNet and BabelNet). Once all the occurrences
+are assigned a sense, the sense frequency distribu-
+tions are compared between two time periods to
+quantify the semantic change. This approach pre-
+serves the possibility to interpret these shifts, e.g.,
+by analyzing which sense is ‘responsible’ for the
+shift.
+We argue that while such methods constitute a
+significant advance for LSCD, they are inherently
+limited by their reliance on a pre-defined sense
+inventory. Even the best ontologies like BabelNet
+can miss important senses, especially when dealing
+with chronologically recent text data. For many
+languages, good ontologies simply do not exist.
+Thus, we propose to replace retrieving a fitting
+sense for a given target word usage from an external
+ontology by generating a dictionary-like contextu-
+alized definition for this specific occurrence, using
+a large language model (LLM). These definitions
+serve as semantic representations of target word us-
+ages in the LSCD pipeline. The usage of generated
+definitions as semantic representations in LSCD
+was first proposed by Giulianelli et al. (2023) and
+further developed by Kutuzov et al. (2024), but they
+did not conduct comprehensive empirical evalua-
+tions for semantic change detection per se. In this
+paper, we fill in this gap and actually test defini-
+tions as representations on the existing diachronic
+semantic change benchmarks. We show that our
+method yields competitive results, often outper-
+forming Tang et al. (2023), without relying on any
+manually created lexical database, but at the same
+time preserves interpretability via human-readable
+definitions of senses.
+The contributions of this paper are as follows:
+1. Contextualized definitions generated by
+LLMs can be used to rank words by the de-
+gree of their diachronic semantic change, with
+competitive performance.
+2. Using definition embeddings with classical
+LSCD methods gives better results than using
+5712"
