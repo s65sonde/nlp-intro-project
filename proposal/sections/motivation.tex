@@ -1,17 +1,29 @@
 \section{Motivation}
 
-This project aims to study how the meanings of words evolve over time, across not only two time periods as in existing works, but gradually over decades.
-With ten time periods, we are covering Swedish, English, Italian, Spanish, Dutch, and Russian, with manually annotated data and approximately 120,000 human annotations.
+As we all know, word meanings evolve in response to cultural, technological, and societal developments. A word may acquire new meanings, lose existing ones, or change in the relative frequency of its different senses. These changes reflect how language adapts to the evolving world.
+Taking this into account when reading textual information is crucial for getting a reasonable semantic interpretation of the text, particularly when working with historical texts or comparing documents from different periods. Without accounting for semantic change, computational models may misinterpret words by assigning them meanings that were not relevant in their original context.
 
+Existing approaches to lexical semantic change detection have predominantly focused on comparing word meanings between two distinct time periods. However, this provides only a limited representation of semantic evolution, potentially overlooking gradual changes, temporary developments, and shifts in the prevalence of individual senses.
 
-In Subtask 2 we are given a target sense definition and we are expected to detect all usages of a given sense. The objective is to identify which usages correspond to that specific meaning.
-We are interested in tracing the evolution of one particular concept rather than discovering all possible senses.
+%This project aims to study how the meanings of words evolve over time, across not only two time periods as in existing works, but gradually over decades.
+This project aims to investigate how word meanings and their distributions evolve gradually across several decades.
+%With ten time periods, we are covering Swedish, English, Italian, Spanish, Dutch, and Russian, with manually annotated data and approximately 120,000 human annotations.
+The SemEval-2027 dataset provides manually annotated data comprising approximately 120,000 human annotations across ten time periods spanning 1880 to 2023 and six languages.
+%: Swedish, English, Italian, Spanish, Dutch, and Russian.
 
-We would like to firstly focus on Subtask 2, and if time allows, move on to Subtask 1.
+%We would like to firstly focus on Subtask 2
+We will initially focus on Subtask 2 (Change Detection),
+where we are given a target predefined sense, from which we shall identify
+identify which usages correspond to that target sense.
+By examining these usages across time periods, we aim to characterize the temporal development of specific meanings in mainly Swedish and English,
+rather than discovering all possible senses across all languages in the dataset.
 
-Our research question:\\
+%if time allows, move on to Subtask 1.
+If time allows, our investigation can be extented to Subtask 1 (Sense Induction and Dynamics) to explore the discovery of different senses and changes in their temporal distributions.
+
+Our research question is:\\
 \colboxed{\textit{%
-	How have the meanings of words gradually evolved over the span of approximately 1880-2023, especially in Swedish and English?
+	How have the meanings of words (especially in Swedish and English)
+	gradually evolved over the span of approximately 1880-2023 ?
 }}
-
 

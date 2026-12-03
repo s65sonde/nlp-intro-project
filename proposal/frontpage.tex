@@ -4,12 +4,13 @@
 }
 
 \newcommand{\team}[1]{%
-	\hsub{Group Members (Team \##1):}
+	\hsub{Team Members:}%(Team \##1)
 	\begin{tabular}{rlr}
 		\teamdata
 	\end{tabular}
 }
 
+\input{./refs/authors.tex}
 
 \begin{titlepage}
 	\logoduo{caisalab}{unibonn}
@@ -19,8 +20,13 @@
 	\input{./refs/heading.tex}	% TITLE
 	{\large \today}		% DATE
 	\vspace{1cm}\hr\vspace{1cm}
-
-	\input{./refs/authors.tex}
+	%
+\\	Lecturer: Prof. Dr. Lucie Flek
+\\	Course Coordinator: Vahid Sadiri Javadi
+\\	Exercise Instructor: David Kaczér
+	%
+	\vspace{1cm}\hr[1pt]%\vspace{1cm}
+	
 	\team{\teamnumber}
 	%\input{./refs/authors.tex}	% AUTHORS
 	\vfill
